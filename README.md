@@ -180,6 +180,8 @@ flowchart LR
 
 ## Development
 
+Project reports cover the [MVP baseline](docs/PROGRESS.md), [2.0 upgrade](docs/UPGRADE.md), and [website design benchmark](docs/DESIGN-BENCHMARK.md).
+
 ```sh
 uv run pytest -q                                  # 110 tests
 uv run python tools/model_bench.py                # benchmark models on Nova's real jobs

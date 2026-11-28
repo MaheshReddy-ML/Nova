@@ -30,5 +30,5 @@ The current release is NOVA 2.0. See the [upgrade report](UPGRADE.md) for comple
 ## First mission artifacts
 
 - [Local preview](http://127.0.0.1:8000/projects/2cea353672c5/index.html)
-- [Proposal JSON](workspace/2cea353672c5/proposal.json)
-- [Desktop](workspace/2cea353672c5/desktop.png) and [mobile](workspace/2cea353672c5/mobile.png) screenshots
+- [Proposal JSON](../workspace/2cea353672c5/proposal.json)
+- [Desktop](../workspace/2cea353672c5/desktop.png) and [mobile](../workspace/2cea353672c5/mobile.png) screenshots

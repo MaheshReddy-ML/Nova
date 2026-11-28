@@ -3,7 +3,7 @@
 ## Runtime and controls
 
 - The original service, database, proposals, usage, and working projects remain readable. The additive database setup creates records for skills, repeat schedules, draft reviews, a private ledger, and owner feedback. The local baseline is commit `2bf16ff`.
-- Skills are selected by stage. NOVA can list, search, install, enable, disable, evaluate, update, and roll back the reviewed revisions from the console. Five starter skills are enabled. The optional animation skill has two reviewed revisions. Every installation stores file hashes and license provenance. [Skill catalogue and pinned revisions](nova/skills/README.md)
+- Skills are selected by stage. NOVA can list, search, install, enable, disable, evaluate, update, and roll back the reviewed revisions from the console. Five starter skills are enabled. The optional animation skill has two reviewed revisions. Every installation stores file hashes and license provenance. [Skill catalogue and pinned revisions](../nova/skills/README.md)
 - The console shows a stage graph, dependency and schedule state, a replay of stored events, model usage, and skill contribution. The persistent voice dock shows actual microphone or playback signal and supports five conversation modes and keyboard focus.
 - Website missions accept official URLs, a linked public directory, or a named business query. Wikidata candidates carry their entity source and still go through the existing URL and public website audit checks. The interactive live lookup found Taj Hotels and its official site. [Wikidata entity record](https://www.wikidata.org/wiki/Q1521893)
 - The website engine has original directions for restaurant, architecture, healthcare, hospitality, software, craft, and general projects. It verifies desktop, tablet, and mobile using offline functional, accessibility, and performance checks. Owner-created variants can prioritize another verified finding and appear in the project’s revision comparison. Local HTML is served in an opaque, restricted frame.
@@ -26,7 +26,7 @@
 | Separate NVIDIA checks | Vision critique reported 720 tokens. Query and passage embeddings returned 2,048 dimensions and reported 14 tokens across two calls |
 | Estimate | ₹12,000 for ten hours at ₹1,200 per hour. Pending private review |
 
-The fixture uses two synthesized commands as Chromium microphone input and exercises the same NVIDIA recognition and playback routes as the dashboard. It does not exercise the Mac’s physical audio hardware. [Recorded run data](output/playwright/nova2-demo.json)
+The fixture uses two synthesized commands as Chromium microphone input and exercises the same NVIDIA recognition and playback routes as the dashboard. It does not exercise the Mac’s physical audio hardware. [Recorded run data](../output/playwright/nova2-demo.json)
 
 - [Verified local website](http://127.0.0.1:8000/projects/21ae5c6da987/index.html)
 - [Private proposal](http://127.0.0.1:8000/projects/21ae5c6da987/proposal.json)
@@ -35,7 +35,7 @@ The fixture uses two synthesized commands as Chromium microphone input and exerc
 - [Studio workspace](http://127.0.0.1:8000/#projects)
 - [Verified alternate revision](http://127.0.0.1:8000/projects/21ae5c6da987/revisions/d9e302746ce9/index.html)
 - [Five-category browser and Lighthouse comparison](DESIGN-BENCHMARK.md)
-- [Desktop console](output/playwright/nova-2-console/console-desktop.png) and [mobile console](output/playwright/nova-2-console/console-mobile.png)
+- [Desktop console](../output/playwright/nova-2-console/console-desktop.png) and [mobile console](../output/playwright/nova-2-console/console-mobile.png)
 
 ## Regression checks
 
