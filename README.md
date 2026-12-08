@@ -2,15 +2,14 @@
 
 <img src="docs/images/nova-hero.svg" width="100%" alt="NOVA: an animated starfield with Nova's glowing orb inside rotating orbital rings, above the tagline voice-first, local-first, autonomous agent">
 
-### Your personal AI agent for research, websites and outreach
+### A voice-first research agent with inspectable sources
 
-Say **“Hey Nova”**. Nova researches with real sources, builds website concepts that can win a pitch, writes and sends email for you, and briefs you on everything that happened while you were away.
+Run Nova on your machine, ask questions by voice or text, and inspect the sources it fetched. The local console also supports reviewing website concepts, documents and outreach drafts. Live model and speech features use configured providers.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-4f8cff.svg)](LICENSE)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-1f3864.svg)
 ![Local first](https://img.shields.io/badge/local--first-yes-3ddc97.svg)
 ![Skills](https://img.shields.io/badge/open--source%20skills-54-e8c36a.svg)
-![Tests](https://img.shields.io/badge/tests-130%20passing-3ddc97.svg)
 ![Voice](https://img.shields.io/badge/voice-Deepgram%20Aura--2-7fd0ff.svg)
 
 [Quick start](#quick-start) · [What Nova does](#what-nova-does) · [Talk to Nova](#talk-to-nova) · [Configuration](#configuration) · [Architecture](#architecture) · [License](#license)
@@ -57,15 +56,18 @@ Say **“Hey Nova”**. Nova researches with real sources, builds website concep
 
 ## Quick start
 
+Use [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.12. NVIDIA model access is required for a live question. A typed research question is the shortest end-to-end path.
+
 ```sh
+git clone https://github.com/MaheshReddy-ML/Nova.git
+cd Nova
 uv python install 3.12
 uv sync --locked --python 3.12
-uv run playwright install chromium        # used to verify website concepts
 cp .env.example .env                      # then add your keys (see Configuration)
 uv run nova serve                         # open http://127.0.0.1:8000
 ```
 
-Click **Wake word**, allow the microphone once and say **“Hey Nova”**. Or just type in the console.
+In the console, try **“Find recent papers on LLM evaluation and show the sources.”** Open the evidence underneath the reply to inspect which pages returned data. For voice, enable **Wake word** and grant browser microphone access. For website verification, install Chromium with `uv run playwright install chromium`.
 
 Useful checks:
 - `uv run nova check-nvidia` tests model access.
@@ -105,7 +107,7 @@ Follow-ups keep their context. “Now filter those by reviews and pick the top f
 Every network call made inside a tool is recorded in the `tool_calls` ledger: URL, HTTP status, bytes, provider and a SHA-256 prefix. Each answer shows **“✓ N tool calls · M sources fetched”** with the evidence underneath. If an answer names a website no tool returned in that turn, Nova adds a visible note.
 
 ### Model routing
-Each job uses the model that measured best for it (`uv run python tools/model_bench.py` re-runs the benchmark on your key; results appear in **Model Observatory**):
+The dated results below come from a small routing sample. Re-run `uv run python tools/model_bench.py` with your own key to inspect current results in **Model Observatory**.
 
 | Job | Model | Measured on 2026-11-28 |
 | --- | --- | --- |
@@ -183,12 +185,14 @@ flowchart LR
 Project reports cover the [MVP baseline](docs/PROGRESS.md), [2.0 upgrade](docs/UPGRADE.md), and [website design benchmark](docs/DESIGN-BENCHMARK.md).
 
 ```sh
-uv run pytest -q                                  # 110 tests
+uv run pytest -q
 uv run python tools/model_bench.py                # benchmark models on Nova's real jobs
 uv run python tools/package_skills.py --help      # add or recompile skills
 ```
 
 <img src="docs/images/nova-divider.svg" width="100%" alt="">
+
+[Social preview](docs/images/social-preview.png)
 
 ## License
 
