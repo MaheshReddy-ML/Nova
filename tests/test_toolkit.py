@@ -126,6 +126,7 @@ async def test_call_owner_rings_then_saves_instructions(tmp_path):
     def bridge(request):
         if request.url.path == "/health":
             return httpx.Response(200, json={"ok": True, "public_url": "https://x.trycloudflare.com", "ntfy": True, "busy": False})
+        assert request.headers.get("x-nova-owner") == "1"
         if request.method == "POST":
             assert b"Need a decision" in request.content
             return httpx.Response(200, json={"id": "abc12345", "status": "ringing"})
@@ -136,7 +137,7 @@ async def test_call_owner_rings_then_saves_instructions(tmp_path):
 
     said = await call_owner(store, "http://127.0.0.1:7861", "Need a decision on the hero", "Dark or light?",
                             transport=httpx.MockTransport(bridge), interval=.01)
-    assert said["call_id"] == "abc12345" and "ringing your phone" in said["say"]
+    assert said["call_id"] == "abc12345" and "ntfy notification when it arrives" in said["say"]
     await asyncio.wait_for(asyncio.gather(*_CALL_WATCHERS), 5)
     note = store.db.execute("SELECT body FROM notes WHERE source='call:abc12345'").fetchone()
     assert "Ship the dark hero" in note[0]
@@ -151,3 +152,45 @@ async def test_call_owner_reports_offline_bridge(tmp_path):
     with pytest.raises(NovaError, match="control.py"):
         await call_owner(Store(tmp_path / "c.db"), "http://127.0.0.1:7861", "Status update", "Any questions?",
                          transport=httpx.MockTransport(offline))
+
+
+async def test_call_owner_reports_busy_without_a_new_watcher(tmp_path):
+    from nova.toolkit import call_owner
+
+    def bridge(request):
+        if request.url.path == "/health":
+            return httpx.Response(200, json={"busy": True})
+        return httpx.Response(409, json={"detail": "A voice review call is already active."})
+
+    store = Store(tmp_path / "c.db")
+    try:
+        with pytest.raises(NovaError) as error:
+            await call_owner(store, "http://127.0.0.1:7861", "Status update", "Any questions?",
+                             transport=httpx.MockTransport(bridge))
+        assert error.value.code == "bridge_busy"
+        assert not store.events(0)
+    finally:
+        store.db.close()
+
+
+@pytest.mark.parametrize(("status", "code"), [
+    (403, "bridge_access"), (422, "bridge_request"), (503, "bridge_unavailable"),
+])
+async def test_call_owner_reports_bridge_rejection_without_leaking_detail(tmp_path, status, code):
+    from nova.toolkit import call_owner
+
+    def bridge(request):
+        if request.url.path == "/health":
+            return httpx.Response(200, json={"ok": True})
+        return httpx.Response(status, json={"detail": "private call detail"})
+
+    store = Store(tmp_path / "c.db")
+    try:
+        with pytest.raises(NovaError) as error:
+            await call_owner(store, "http://127.0.0.1:7861", "Status update", "Any questions?",
+                             transport=httpx.MockTransport(bridge))
+        assert error.value.code == code
+        assert "private call detail" not in str(error.value)
+        assert not store.events(0)
+    finally:
+        store.db.close()

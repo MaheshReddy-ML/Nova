@@ -261,7 +261,7 @@ class FollowUps:
 
 # ---------- phone the owner (voice_bridge) ----------
 
-CALL_REQUEST = re.compile(r"\b(?:call|phone|ring|dial)\b", re.I)
+BRIDGE_HEADERS = {"x-nova-owner": "1"}
 _CALL_WATCHERS = set()
 
 
@@ -273,23 +273,41 @@ async def call_owner(store, bridge_url, summary, questions, preview_url="", *, t
     if len(summary) < 5 or len(questions) < 5:
         raise NovaError("tool_input", "A call needs a short status summary and the questions to ask.")
     try:
-        async with httpx.AsyncClient(timeout=10, trust_env=False, transport=transport) as client:
-            health = (await client.get(f"{bridge_url}/health")).json()
+        async with httpx.AsyncClient(timeout=10, trust_env=False, transport=transport, headers=BRIDGE_HEADERS) as client:
+            health_response = await client.get(f"{bridge_url}/health")
+            health = health_response.raise_for_status().json()
+            if not isinstance(health, dict):
+                raise ValueError("Invalid bridge health response")
             response = await client.post(f"{bridge_url}/calls", json={"status_summary": summary, "questions": questions,
-                                                                       "preview_url": preview_url})
+                                                                       "preview_url": preview_url.strip()[:500]})
+            if response.status_code == 409:
+                raise NovaError("bridge_busy", "A voice review call is already active. You can call again once it ends.")
             response.raise_for_status()
             job = response.json()
-    except (httpx.HTTPError, ValueError) as exc:
+            if not isinstance(job, dict) or not isinstance(job.get("id"), str) or job.get("status") != "ringing":
+                raise ValueError("Invalid bridge call response")
+    except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
         raise NovaError("bridge_offline", "The phone bridge isn't running. Start it with: cd voice_bridge && "
                         ".venv/bin/python control.py") from exc
-    store.event("call", "Ringing the owner's phone for a voice call", call_id=job["id"])
+    except httpx.HTTPStatusError as exc:
+        status = exc.response.status_code
+        if status in (401, 403):
+            raise NovaError("bridge_access", "The voice bridge refused access. Check the local bridge configuration.") from None
+        if status in (400, 422):
+            raise NovaError("bridge_request", "The voice bridge rejected the call details.") from None
+        if status == 503:
+            raise NovaError("bridge_unavailable", "The voice bridge could not start the call. Check the local service.") from None
+        raise NovaError("bridge_response", "The voice bridge returned an unexpected response.") from None
+    except (httpx.RequestError, ValueError):
+        raise NovaError("bridge_unconfirmed", "The voice bridge did not confirm the call. Check its status before retrying.") from None
+    store.event("call", "Owner requested a voice review", call_id=job["id"])
     task = asyncio.create_task(watch_call(store, bridge_url, job["id"], summary, interval=interval, transport=transport))
     _CALL_WATCHERS.add(task)
     task.add_done_callback(_CALL_WATCHERS.discard)
-    busy = " Another call is in progress, so this one is queued right after it." if health.get("busy") else ""
-    warning = "" if health.get("ntfy") else " The ntfy topic isn't set, so your phone won't ring; open the call page instead."
+    join = ("Join from the ntfy notification when it arrives." if health.get("ntfy")
+            else "Open the voice bridge page on this device to join.")
     return {"call_id": job["id"], "status": job["status"], "call_page": health.get("public_url"),
-            "say": "I'm ringing your phone now. Tap Join call in the ntfy notification." + busy + warning}
+            "say": "Voice review requested. " + join}
 
 
 async def watch_call(store, bridge_url, call_id, summary, *, interval=5.0, limit=1800, transport=None):
@@ -298,14 +316,14 @@ async def watch_call(store, bridge_url, call_id, summary, *, interval=5.0, limit
 
     started = time.monotonic()
     result, status = None, "timeout"
-    async with httpx.AsyncClient(timeout=10, trust_env=False, transport=transport) as client:
+    async with httpx.AsyncClient(timeout=10, trust_env=False, transport=transport, headers=BRIDGE_HEADERS) as client:
         while time.monotonic() - started < limit:
             await asyncio.sleep(interval)
             try:
-                job = (await client.get(f"{bridge_url}/calls/{call_id}")).json()
+                job = (await client.get(f"{bridge_url}/calls/{call_id}")).raise_for_status().json()
             except (httpx.HTTPError, ValueError):
                 continue
-            if job.get("status") in {"done", "failed"}:
+            if isinstance(job, dict) and job.get("status") in {"done", "failed"}:
                 result, status = str(job.get("result") or ""), job["status"]
                 break
     body = result or "The call did not finish within 30 minutes."

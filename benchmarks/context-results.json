@@ -1,0 +1,481 @@
+{
+  "protocol": "nova-context-v1",
+  "measured_at": "2026-12-10T19:11:44+05:30",
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.12"
+  },
+  "source_sha256": "032d285a9363d03d3c4a563b382928c4cbda0b276e8bf826acf86e925a2705b8",
+  "fixture_sha256": "1a38454fda233d8d004c907d0b9333a9de006459909ec75b38ea8ee938e0b338",
+  "tokenizer": {
+    "library": "tiktoken",
+    "version": "0.12.0",
+    "encoding": "cl100k_base"
+  },
+  "provider_calls": 0,
+  "model": null,
+  "process_repeats": 5,
+  "results": [
+    {
+      "case": "supplier-list-price",
+      "split": "development",
+      "budget_bytes": 1150,
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "unrelated",
+          "current"
+        ],
+        "context_bytes": 4047,
+        "context_tokens": 947,
+        "evidence_recalled": 1,
+        "facts_preserved": 1,
+        "expected_count": 1,
+        "missing_evidence_ids": [],
+        "missing_fact_ids": []
+      },
+      "selected": {
+        "evidence_ids": [
+          "current",
+          "account",
+          "asset",
+          "audit"
+        ],
+        "context_bytes": 1159,
+        "context_tokens": 279,
+        "evidence_recalled": 1,
+        "facts_preserved": 1,
+        "expected_count": 1,
+        "missing_evidence_ids": [],
+        "missing_fact_ids": []
+      },
+      "selected_script_ms": [
+        21.045,
+        19.594,
+        19.25,
+        19.072,
+        19.241
+      ]
+    },
+    {
+      "case": "permit-deadline",
+      "split": "development",
+      "budget_bytes": 1150,
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "correct",
+          "other"
+        ],
+        "context_bytes": 4049,
+        "context_tokens": 940,
+        "evidence_recalled": 1,
+        "facts_preserved": 1,
+        "expected_count": 1,
+        "missing_evidence_ids": [],
+        "missing_fact_ids": []
+      },
+      "selected": {
+        "evidence_ids": [
+          "correct",
+          "other",
+          "account",
+          "asset"
+        ],
+        "context_bytes": 1140,
+        "context_tokens": 274,
+        "evidence_recalled": 1,
+        "facts_preserved": 1,
+        "expected_count": 1,
+        "missing_evidence_ids": [],
+        "missing_fact_ids": []
+      },
+      "selected_script_ms": [
+        18.974,
+        18.783,
+        19.41,
+        19.306,
+        19.715
+      ]
+    },
+    {
+      "case": "compare-support-hours",
+      "split": "development",
+      "budget_bytes": 1150,
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "silver",
+          "gold",
+          "bronze"
+        ],
+        "context_bytes": 4275,
+        "context_tokens": 999,
+        "evidence_recalled": 2,
+        "facts_preserved": 2,
+        "expected_count": 2,
+        "missing_evidence_ids": [],
+        "missing_fact_ids": []
+      },
+      "selected": {
+        "evidence_ids": [
+          "gold",
+          "silver",
+          "asset",
+          "audit"
+        ],
+        "context_bytes": 1106,
+        "context_tokens": 268,
+        "evidence_recalled": 2,
+        "facts_preserved": 2,
+        "expected_count": 2,
+        "missing_evidence_ids": [],
+        "missing_fact_ids": []
+      },
+      "selected_script_ms": [
+        19.281,
+        19.15,
+        19.122,
+        19.628,
+        19.837
+      ]
+    },
+    {
+      "case": "mandatory-inclusion",
+      "split": "development",
+      "budget_bytes": 1150,
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "control",
+          "renewal"
+        ],
+        "context_bytes": 4041,
+        "context_tokens": 934,
+        "evidence_recalled": 2,
+        "facts_preserved": 2,
+        "expected_count": 2,
+        "missing_evidence_ids": [],
+        "missing_fact_ids": []
+      },
+      "selected": {
+        "evidence_ids": [
+          "control",
+          "renewal",
+          "account",
+          "asset"
+        ],
+        "context_bytes": 1132,
+        "context_tokens": 268,
+        "evidence_recalled": 2,
+        "facts_preserved": 2,
+        "expected_count": 2,
+        "missing_evidence_ids": [],
+        "missing_fact_ids": []
+      },
+      "selected_script_ms": [
+        19.745,
+        20.914,
+        20.801,
+        21.105,
+        20.852
+      ]
+    },
+    {
+      "case": "late-query",
+      "split": "held-out",
+      "budget_bytes": 1150,
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "prior",
+          "video",
+          "power",
+          "updated"
+        ],
+        "context_bytes": 4566,
+        "context_tokens": 1060,
+        "evidence_recalled": 1,
+        "facts_preserved": 1,
+        "expected_count": 1,
+        "missing_evidence_ids": [],
+        "missing_fact_ids": []
+      },
+      "selected": {
+        "evidence_ids": [
+          "updated",
+          "video",
+          "power",
+          "prior"
+        ],
+        "context_bytes": 1074,
+        "context_tokens": 259,
+        "evidence_recalled": 1,
+        "facts_preserved": 1,
+        "expected_count": 1,
+        "missing_evidence_ids": [],
+        "missing_fact_ids": []
+      },
+      "selected_script_ms": [
+        19.422,
+        19.134,
+        19.952,
+        19.175,
+        19.263
+      ]
+    },
+    {
+      "case": "competing-release-notices",
+      "split": "held-out",
+      "budget_bytes": 1150,
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "draft",
+          "approved",
+          "other"
+        ],
+        "context_bytes": 4288,
+        "context_tokens": 1007,
+        "evidence_recalled": 2,
+        "facts_preserved": 2,
+        "expected_count": 2,
+        "missing_evidence_ids": [],
+        "missing_fact_ids": []
+      },
+      "selected": {
+        "evidence_ids": [
+          "approved",
+          "draft",
+          "audit",
+          "asset"
+        ],
+        "context_bytes": 1112,
+        "context_tokens": 277,
+        "evidence_recalled": 2,
+        "facts_preserved": 2,
+        "expected_count": 2,
+        "missing_evidence_ids": [],
+        "missing_fact_ids": []
+      },
+      "selected_script_ms": [
+        19.132,
+        19.432,
+        19.212,
+        19.457,
+        19.366
+      ]
+    },
+    {
+      "case": "diacritics-and-currency",
+      "split": "held-out",
+      "budget_bytes": 1150,
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "tarif",
+          "tarif-equinoxe"
+        ],
+        "context_bytes": 4057,
+        "context_tokens": 978,
+        "evidence_recalled": 1,
+        "facts_preserved": 1,
+        "expected_count": 1,
+        "missing_evidence_ids": [],
+        "missing_fact_ids": []
+      },
+      "selected": {
+        "evidence_ids": [
+          "tarif",
+          "tarif-equinoxe",
+          "account",
+          "asset"
+        ],
+        "context_bytes": 1148,
+        "context_tokens": 312,
+        "evidence_recalled": 1,
+        "facts_preserved": 1,
+        "expected_count": 1,
+        "missing_evidence_ids": [],
+        "missing_fact_ids": []
+      },
+      "selected_script_ms": [
+        19.283,
+        19.348,
+        19.022,
+        19.177,
+        18.924
+      ]
+    },
+    {
+      "case": "alias-without-lexical-overlap",
+      "split": "held-out",
+      "budget_bytes": 760,
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "article",
+          "billing",
+          "answer"
+        ],
+        "context_bytes": 4322,
+        "context_tokens": 995,
+        "evidence_recalled": 1,
+        "facts_preserved": 1,
+        "expected_count": 1,
+        "missing_evidence_ids": [],
+        "missing_fact_ids": []
+      },
+      "selected": {
+        "evidence_ids": [
+          "article",
+          "account"
+        ],
+        "context_bytes": 640,
+        "context_tokens": 140,
+        "evidence_recalled": 0,
+        "facts_preserved": 0,
+        "expected_count": 1,
+        "missing_evidence_ids": [
+          "answer"
+        ],
+        "missing_fact_ids": [
+          "answer"
+        ]
+      },
+      "selected_script_ms": [
+        19.216,
+        19.14,
+        19.212,
+        19.156,
+        19.16
+      ]
+    }
+  ],
+  "summary": {
+    "development": {
+      "case_count": 4,
+      "baseline_tokens": 3820,
+      "selected_tokens": 1089,
+      "token_reduction": 0.714921,
+      "expected_evidence": 6,
+      "baseline_evidence_recalled": 6,
+      "selected_evidence_recalled": 6,
+      "baseline_facts_preserved": 6,
+      "selected_facts_preserved": 6,
+      "selected_script_p50_ms": 19.502000000000002
+    },
+    "held-out": {
+      "case_count": 4,
+      "baseline_tokens": 4040,
+      "selected_tokens": 988,
+      "token_reduction": 0.755446,
+      "expected_evidence": 5,
+      "baseline_evidence_recalled": 5,
+      "selected_evidence_recalled": 4,
+      "baseline_facts_preserved": 5,
+      "selected_facts_preserved": 4,
+      "selected_script_p50_ms": 19.212
+    },
+    "all": {
+      "case_count": 8,
+      "baseline_tokens": 7860,
+      "selected_tokens": 2077,
+      "token_reduction": 0.735751,
+      "expected_evidence": 11,
+      "baseline_evidence_recalled": 11,
+      "selected_evidence_recalled": 10,
+      "baseline_facts_preserved": 11,
+      "selected_facts_preserved": 10,
+      "selected_script_p50_ms": 19.272
+    }
+  }
+}

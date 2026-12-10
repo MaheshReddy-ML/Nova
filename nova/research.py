@@ -20,8 +20,18 @@ from .research_wikidata import WikidataLookup
 USER_AGENT = "NOVA-Research/0.1"
 BROWSER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) NOVA-Agent/2.1"
 MAX_PAGE = 1_500_000
+PAGE_TIMEOUT = 20
 OPENVERSE = "https://api.openverse.org/v1/images/"
 OPENVERSE_LICENSES = {"by", "by-sa", "cc0", "pdm"}
+
+
+async def read_limited(response, limit):
+    data = bytearray()
+    async for chunk in response.aiter_bytes():
+        if len(data) + len(chunk) > limit:
+            raise NovaError("page_limit", "The response exceeded the research download limit.")
+        data.extend(chunk)
+    return bytes(data)
 
 
 class PublicResearch:
@@ -68,27 +78,24 @@ class PublicResearch:
 
     async def request(self, url):
         pinned, hostname = await self.destination(url)
-        async with self.lock:
-            await asyncio.sleep(max(0, self.next_request - time.monotonic()))
-            self.next_request = time.monotonic() + 1
-            start = time.perf_counter()
-            try:
+        try:
+            async with asyncio.timeout(PAGE_TIMEOUT), self.lock:
+                await asyncio.sleep(max(0, self.next_request - time.monotonic()))
+                self.next_request = time.monotonic() + 1
+                start = time.perf_counter()
                 async with self.client.stream("GET", pinned, headers={
                     "Host": hostname, "User-Agent": USER_AGENT, "Accept": "text/html,text/plain",
                     "Accept-Encoding": "identity", "Connection": "close",
                 }, extensions={"sni_hostname": hostname}) as response:
                     status = response.status_code
                     elapsed = round((time.perf_counter() - start) * 1000)
-                    data = bytearray()
-                    if status == 200:
-                        async for chunk in response.aiter_bytes():
-                            data.extend(chunk)
-                            if len(data) > MAX_PAGE:
-                                raise NovaError("page_limit", "The page exceeded the research download limit.")
-                    record_fetch(url, status, bytes(data), "web")
+                    data = await read_limited(response, MAX_PAGE) if status == 200 else b""
+                    record_fetch(url, status, data, "web")
                     return status, response.headers, data.decode(response.encoding or "utf-8", errors="replace"), elapsed
-            except httpx.HTTPError as exc:
-                raise NovaError("web_network", "Could not fetch the public page.", transient=True) from exc
+        except TimeoutError as exc:
+            raise NovaError("web_timeout", "The public page took too long to download.", transient=True) from exc
+        except httpx.HTTPError as exc:
+            raise NovaError("web_network", "Could not fetch the public page.", transient=True) from exc
 
     async def robots(self, url, strict=True):
         origin = urlsplit(url)._replace(path="", query="", fragment="").geturl()
@@ -287,13 +294,9 @@ class PublicResearch:
                             continue
                         if response.status_code != 200:
                             raise NovaError("site_response", f"The file returned HTTP {response.status_code}.")
-                        data = bytearray()
-                        async for chunk in response.aiter_bytes():
-                            data.extend(chunk)
-                            if len(data) > limit:
-                                raise NovaError("page_limit", "The file exceeded the download limit.")
-                        record_fetch(url, response.status_code, bytes(data), "web-file")
-                        return bytes(data), response.headers.get("content-type", "")
+                        data = await read_limited(response, limit)
+                        record_fetch(url, response.status_code, data, "web-file")
+                        return data, response.headers.get("content-type", "")
                 except httpx.HTTPError as exc:
                     raise NovaError("web_network", "Could not fetch the file.", transient=True) from exc
         raise NovaError("redirect", "The file redirected too many times.")
@@ -338,17 +341,21 @@ class PublicResearch:
             record_fetch(f"{OPENVERSE}?q={query}", "cache", json.dumps(cached), "Openverse cache")
             return cached
         try:
-            response = await self.client.get(OPENVERSE, params={
+            async with asyncio.timeout(PAGE_TIMEOUT), self.client.stream("GET", OPENVERSE, params={
                 "q": query, "license_type": "commercial,modification", "category": "photograph", "mature": "false",
-                "page_size": page_size}, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-        except httpx.HTTPError as exc:
+                "page_size": page_size}, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}) as response:
+                status = response.status_code
+                data = await read_limited(response, MAX_PAGE) if status == 200 else b""
+        except (httpx.HTTPError, TimeoutError) as exc:
             raise NovaError("openverse_network", "Openverse could not be reached.", transient=True) from exc
-        record_fetch(f"{OPENVERSE}?q={query}", response.status_code, response.content[:MAX_PAGE], "Openverse")
-        if response.status_code != 200 or len(response.content) > MAX_PAGE:
-            raise NovaError("openverse_response", f"Openverse returned HTTP {response.status_code}.",
-                            transient=response.status_code in (429, 500, 502, 503))
+        except NovaError as exc:
+            raise NovaError("openverse_response", str(exc)) from exc
+        record_fetch(f"{OPENVERSE}?q={query}", status, data, "Openverse")
+        if status != 200:
+            raise NovaError("openverse_response", f"Openverse returned HTTP {status}.",
+                            transient=status in (429, 500, 502, 503))
         try:
-            results = openverse_results(response.json())
+            results = openverse_results(json.loads(data))
         except ValueError as exc:
             raise NovaError("openverse_format", "Openverse returned an unexpected response.") from exc
         self.store.cache(key, results, 86400)

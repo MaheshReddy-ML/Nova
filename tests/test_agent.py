@@ -95,6 +95,39 @@ async def test_owner_email_tool_requires_an_owner_request(runtime):
     assert runtime.outbox.list() == []
 
 
+@pytest.mark.parametrize(("tool", "request_text", "allowed"), [
+    ("email_owner", "Please email me the report.", True),
+    ("email_owner", "Could you send this to my inbox?", True),
+    ("email_owner", "Do not email me a copy.", False),
+    ("email_owner", "Explain to me what you found.", False),
+    ("call_owner", "Hey Nova, could you ring me about the draft?", True),
+    ("call_owner", "Please do not call me.", False),
+    ("call_owner", "Summarize the phone call.", False),
+    ("call_owner", "Call me tomorrow.", False),
+    ("call_owner", "Call me about the draft after lunch.", False),
+    ("call_owner", "Call me about the draft at 12:30.", False),
+    ("call_owner", "Call me about the draft, but don't start until I approve it.", False),
+    ("email_owner", "Please email me the report in two hours.", False),
+    ("email_owner", "Send the draft to my inbox if the review passes.", False),
+    ("email_owner", "Email me a one-page summary now.", True),
+])
+async def test_owner_notifications_require_direct_requests(runtime, monkeypatch, tool, request_text, allowed):
+    agent = Agent(runtime, Commands(runtime))
+    dispatched = []
+
+    async def dispatch(name, *args):
+        dispatched.append(name)
+        return {"say": "Acknowledged."}
+
+    monkeypatch.setattr(agent, "call", dispatch)
+    runtime.gateway = ScriptedGateway(
+        {"content": "", "tool_calls": [call(tool)]},
+        {"content": "That is the report.", "tool_calls": []},
+    )
+    await agent.run(request_text, history=[])
+    assert dispatched == ([tool] if allowed else [])
+
+
 async def test_outbox_send_respects_state_and_limits(runtime, monkeypatch):
     sent = []
     monkeypatch.setattr(runtime.outreach, "deliver_message", lambda preview: sent.append(preview))
