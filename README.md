@@ -24,7 +24,7 @@ Run Nova on your machine, ask questions by voice or text, and inspect the source
 
 ## What Nova does
 
-<div align="center"><img src="docs/images/nova-console.svg" width="88%" alt="Nova systems check: core model, voice, research, website studio, outreach, skills and phone bridge all report OK"></div>
+<div align="center"><img src="docs/images/nova-console.svg" width="88%" alt="Illustration of the Nova systems console"></div>
 
 
 | | |
@@ -39,7 +39,7 @@ Run Nova on your machine, ask questions by voice or text, and inspect the source
 | **A voice worth listening to** | Speaks with Deepgram Aura-2 (default *Athena*: calm, professional), streamed in about half a second. Pick from 30 voices live in the dashboard. Without a key it falls back to NVIDIA Magpie automatically. |
 | **Reads the literature** | `search_papers` finds real papers on Semantic Scholar and arXiv, and long deliverables (reviews, outlines, proposals) are saved as Markdown or Word in **Documents**. |
 | **Never drops a lead** | “Remind me to follow up with Brew Lab in 4 days.” Due follow-ups are spoken in your briefing and queued in **Needs you**. |
-| **Calls you for review** | `voice_bridge`, a free WebRTC voice call any agent can use. Your phone rings through ntfy, you talk it through, and your instructions go back to the agent. |
+| **Voice review** | Use the local WebRTC bridge to talk through a draft and save your instructions. [Phone forwarding status](docs/standalone-release-audit.md#optional-voice-bridge-dependency-gate) |
 
 <table>
 <tr>
@@ -88,7 +88,7 @@ Useful checks:
 | “Email me a summary of today” | Sends a report to your own inbox. |
 | “Find recent papers on LLM evaluation and save a review outline as a Word doc” | Real papers from Semantic Scholar or arXiv, the literature-review playbook, and a file in **Documents**. |
 | “Remind me to follow up with Regal Muse on Friday” | A follow-up that shows up in your briefing and on the dashboard when it's due. |
-| “Call me” | Your phone rings through ntfy; talk it through and your instructions are saved to Memory. |
+| “Call me” | Open the voice bridge page on the same device to talk through the work. Nova saves your instructions to Memory. |
 | “That's all” | Back to standby. |
 
 Follow-ups keep their context. “Now filter those by reviews and pick the top five” builds on the previous step instead of starting over.
@@ -176,9 +176,15 @@ flowchart LR
 - The wake word is detected on your Mac; audio is sent for transcription only after you say “Hey Nova”.
 - Business email is sent only after you confirm it, and addresses must come from a source or from you. Sending is capped per hour, and **Emergency stop** halts everything.
 - Phone numbers and email addresses from your profile are never put into model prompts.
-- Skills are text-only. Nova never runs their scripts or grants them tools.
+- The standalone console reads its built-in skills as text and does not execute their scripts.
 
 <img src="docs/images/nova-divider.svg" width="100%" alt="">
+
+## Portable Agent Skills
+
+The portable suite includes research, fact-checking, planning, market analysis, lead qualification, outreach drafts, document extraction, briefings, context selection, and reports. Each skill brings its own workflow and local JSON helper for a compatible customer agent. The suite works with supplied evidence and does not require the standalone console.
+
+[Agensi release candidates and build instructions](marketplace/agensi/README.md) · [Engineering report and release gates](docs/commercial-release.md)
 
 ## Development
 

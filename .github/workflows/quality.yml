@@ -1,0 +1,86 @@
+name: NOVA quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test and validate release packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.9"
+          require-checksums: true
+      - run: uv sync --locked --python 3.12
+      - run: uv run --locked python -m playwright install --with-deps chromium
+      - name: Lint portable code
+        run: >
+          uvx --python 3.12 --from ruff==0.15.4 ruff check --select E4,E7,E9,F
+          skills evaluations benchmarks marketplace tools/check_release_dependencies.py
+          tests/test_portable_contracts.py tests/test_marketplace_evaluation.py tests/test_agensi_packaging.py
+      - name: Check Python source and skill types
+        run: |
+          uvx --python 3.12 --from ruff==0.15.4 ruff check --select E9,F63,F7,F82 nova voice_bridge tests
+          uvx --python 3.12 --from mypy==1.19.1 mypy --check-untyped-defs --explicit-package-bases skills
+      - name: Run regression, evaluation, and contract tests
+        run: uv run --locked pytest --cov=skills --cov-report=term-missing --cov-fail-under=90
+      - name: Build and verify both distribution targets
+        run: |
+          uv lock --check
+          uv build --wheel
+          uv run --locked python marketplace/agensi/build.py --output dist/agensi
+          uv run --locked python marketplace/agensi/build.py --output dist/agensi --verify
+          uv run --locked python marketplace/agensi/examples.py --archives dist/agensi > dist/agensi-example-results.json
+
+  security:
+    name: Scan dependencies and tracked secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.9"
+          require-checksums: true
+      - name: Scan Git history
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --max-time 45 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output nova-gitleaks.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  nova-gitleaks.tar.gz' | sha256sum --check
+          tar -xzf nova-gitleaks.tar.gz gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --no-banner "$GITHUB_WORKSPACE"
+      - name: Scan release Python code
+        run: |
+          uvx --python 3.12 --from bandit==1.9.4 bandit -q -lll -r skills
+          uvx --python 3.12 --from bandit==1.9.4 bandit -q -lll \
+            nova/agent.py nova/research.py nova/toolkit.py voice_bridge/control.py voice_bridge/voice_bridge.py \
+            tools/check_release_dependencies.py marketplace/agensi/build.py marketplace/agensi/examples.py
+      - name: Scan locked standalone dependencies
+        shell: bash
+        run: |
+          uv python install 3.12
+          uv export --locked --no-dev --no-emit-project --output-file "$RUNNER_TEMP/nova-requirements.txt"
+          result=0
+          uvx --python 3.12 --from pip-audit==2.10.1 pip-audit --require-hashes \
+            --requirement "$RUNNER_TEMP/nova-requirements.txt" --format json \
+            --output "$RUNNER_TEMP/nova-dependency-audit.json" || result=$?
+          if [ "$result" -gt 1 ]; then exit "$result"; fi
+          uv run --no-project --python 3.12 python tools/check_release_dependencies.py "$RUNNER_TEMP/nova-dependency-audit.json"
