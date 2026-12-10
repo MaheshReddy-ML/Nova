@@ -14,6 +14,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 MARKETPLACE = "marketplace/agensi"
+DEFAULT_OUTPUT = ROOT / "dist/agensi-catalogue"
 VERSION = "1.0.0"
 SCRIPTS = {
     "nova-orchestrator": "route.py",
@@ -28,13 +29,18 @@ SCRIPTS = {
     "nova-executive-reports": "report.py",
 }
 PACKAGES = {
-    "nova-lite": ("Nova Lite", ("nova-lite",)),
-    "nova-deep-research": ("Nova Deep Research", ("nova-deep-research",)),
-    "nova-market-intelligence": ("Nova Market Intelligence", ("nova-market-intelligence",)),
-    "nova-outreach-intelligence": (
-        "Nova Outreach Intelligence", ("nova-lead-intelligence", "nova-smart-outreach"),
-    ),
-    "nova-intelligence-suite": ("Nova Intelligence Suite", tuple(SCRIPTS)),
+    "nova-research-lite": ("NOVA Research Lite", "0.00", ("nova-lite",)),
+    "nova-context-lite": ("NOVA Context Lite", "0.00", ("nova-context-lite",)),
+    "nova-factguard": ("NOVA FactGuard", "2.99", ("nova-fact-check",)),
+    "nova-deeptrace-research": ("NOVA DeepTrace Research", "3.99", ("nova-deep-research",)),
+    "nova-context-engine": ("NOVA Context Engine", "4.99", ("nova-context-optimizer",)),
+    "nova-marketradar": ("NOVA MarketRadar", "4.99", ("nova-market-intelligence",)),
+    "nova-smart-outreach": ("NOVA Smart Outreach", "3.99", ("nova-smart-outreach",)),
+    "nova-document-intelligence": ("NOVA Document Intelligence", "3.99", ("nova-document-intelligence",)),
+    "nova-voice-briefing": ("NOVA Voice Briefing", "2.99", ("nova-voice-briefing",)),
+    "nova-lead-intelligence": ("NOVA Lead Intelligence", "4.99", ("nova-lead-intelligence",)),
+    "nova-orchestrator-pro": ("NOVA Orchestrator Pro", "5.99", ("nova-orchestrator",)),
+    "nova-intelligence-suite": ("NOVA Intelligence Suite", "19.99", tuple(SCRIPTS)),
 }
 FRONTMATTER_FIELDS = {
     "name", "description", "license", "compatibility", "metadata", "allowed-tools",
@@ -88,18 +94,32 @@ def validate_skill(name: str, text: str) -> None:
 
 
 def skill_files(source: Path, name: str) -> dict[str, str]:
-    directory = f"skills/{name}" if name != "nova-lite" else f"{MARKETPLACE}/lite/nova-lite"
-    script_owner = name if name != "nova-lite" else "nova-deep-research"
-    script = f"scripts/{SCRIPTS[script_owner]}"
+    if name == "nova-lite":
+        directory = f"{MARKETPLACE}/lite/{name}"
+        script = "scripts/evidence.py"
+        script_source = f"skills/nova-deep-research/{script}"
+    elif name == "nova-context-lite":
+        directory = f"{MARKETPLACE}/lite/{name}"
+        script = "scripts/compact.py"
+        script_source = f"{directory}/{script}"
+    else:
+        directory = f"skills/{name}"
+        script = f"scripts/{SCRIPTS[name]}"
+        script_source = f"{directory}/{script}"
     files = {
         "SKILL.md": read_text(source, f"{directory}/SKILL.md"),
         "references/workflow.md": read_text(source, f"{directory}/references/workflow.md"),
-        script: read_text(source, f"skills/{script_owner}/{script}"),
+        script: read_text(source, script_source),
     }
+    if name == "nova-deep-research":
+        for member in ("scripts/trace.py", "references/trace.md"):
+            files[member] = read_text(source, f"{directory}/{member}")
     validate_skill(name, files["SKILL.md"])
-    if len(files[script].encode("utf-8")) >= 20_000:
-        raise ValueError(f"{name} {script} exceeds Nova's 20 KB script budget")
-    compile(files[script], f"{name}/{script}", "exec")
+    for member, content in files.items():
+        if member.startswith("scripts/"):
+            if len(content.encode("utf-8")) >= 20_000:
+                raise ValueError(f"{name} {member} exceeds Nova's 20 KB script budget")
+            compile(content, f"{name}/{member}", "exec")
     return files
 
 
@@ -128,7 +148,7 @@ def release_files(source: Path) -> dict[str, bytes]:
     source = source.resolve()
     manifest = {"version": VERSION, "packages": []}
     archives = {}
-    for slug, (title, skills) in PACKAGES.items():
+    for slug, (title, price, skills) in PACKAGES.items():
         files = package_files(source, title, skills)
         filename = f"{slug}.zip"
         buffer = io.BytesIO()
@@ -149,8 +169,9 @@ def release_files(source: Path) -> dict[str, bytes]:
                 raise ValueError(f"{filename} failed ZIP member verification")
         archives[filename] = payload
         manifest["packages"].append({
-            "filename": filename, "title": title, "skills": list(skills),
-            "bytes": len(payload), "sha256": sha256(payload), "files": members,
+            "filename": filename, "title": title, "price_usd": price, "skills": list(skills),
+            "bytes": len(payload), "sha256": sha256(payload), "file_count": len(members),
+            "skill_count": len(skills), "files": members,
         })
     artifacts = {**archives, "manifest.json": (json.dumps(manifest, indent=2) + "\n").encode("utf-8")}
     artifacts["SHA256SUMS"] = "".join(
@@ -161,6 +182,7 @@ def release_files(source: Path) -> dict[str, bytes]:
 
 def build_release(output: Path, source: Path = ROOT) -> None:
     artifacts = release_files(source)
+    check_output_members(output, artifacts)
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output) as staging:
         for filename, data in artifacts.items():
@@ -170,15 +192,23 @@ def build_release(output: Path, source: Path = ROOT) -> None:
 
 
 def verify_release(output: Path, source: Path = ROOT) -> None:
-    for filename, expected in release_files(source).items():
+    artifacts = release_files(source)
+    check_output_members(output, artifacts)
+    for filename, expected in artifacts.items():
         path = output / filename
         if not path.is_file() or path.stat().st_size != len(expected) or path.read_bytes() != expected:
             raise ValueError(f"Missing or different artifact {filename}")
 
 
+def check_output_members(output: Path, artifacts: dict[str, bytes]) -> None:
+    unexpected = sorted(item.name for item in output.glob("*.zip") if item.name not in artifacts)
+    if unexpected:
+        raise ValueError(f"Use a clean output directory. Unexpected ZIPs: {', '.join(unexpected)}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", default=ROOT / "dist/agensi", type=Path)
+    parser.add_argument("--output", default=DEFAULT_OUTPUT, type=Path)
     parser.add_argument("--verify", action="store_true", help="compare existing artifacts against a clean local build")
     args = parser.parse_args()
     try:

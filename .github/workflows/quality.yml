@@ -29,20 +29,22 @@ jobs:
         run: >
           uvx --python 3.12 --from ruff==0.15.4 ruff check --select E4,E7,E9,F
           skills evaluations benchmarks marketplace tools/check_release_dependencies.py
-          tests/test_portable_contracts.py tests/test_marketplace_evaluation.py tests/test_agensi_packaging.py
+          tests/test_portable_contracts.py tests/test_marketplace_evaluation.py tests/test_agensi_*.py
       - name: Check Python source and skill types
         run: |
           uvx --python 3.12 --from ruff==0.15.4 ruff check --select E9,F63,F7,F82 nova voice_bridge tests
-          uvx --python 3.12 --from mypy==1.19.1 mypy --check-untyped-defs --explicit-package-bases skills
+          uvx --python 3.12 --from mypy==1.19.1 mypy --check-untyped-defs --explicit-package-bases skills marketplace/agensi/lite/nova-context-lite/scripts
       - name: Run regression, evaluation, and contract tests
-        run: uv run --locked pytest --cov=skills --cov-report=term-missing --cov-fail-under=90
+        run: uv run --locked pytest --cov=skills --cov=marketplace/agensi/lite/nova-context-lite/scripts --cov-report=term-missing --cov-fail-under=90
       - name: Build and verify both distribution targets
         run: |
           uv lock --check
           uv build --wheel
-          uv run --locked python marketplace/agensi/build.py --output dist/agensi
-          uv run --locked python marketplace/agensi/build.py --output dist/agensi --verify
-          uv run --locked python marketplace/agensi/examples.py --archives dist/agensi > dist/agensi-example-results.json
+          uv run --locked python marketplace/agensi/build.py --output dist/agensi-catalogue
+          uv run --locked python marketplace/agensi/build.py --output dist/agensi-catalogue --verify
+          uv run --locked python marketplace/agensi/examples.py --archives dist/agensi-catalogue > dist/agensi-example-results.json
+          uv run --locked python marketplace/agensi/preflight.py dist/agensi-catalogue/*.zip --json dist/agensi-preflight.json
+          uv run --locked python -m marketplace.agensi.catalogue_qa --archives dist/agensi-catalogue --json dist/agensi-catalogue-qa.json
 
   security:
     name: Scan dependencies and tracked secrets

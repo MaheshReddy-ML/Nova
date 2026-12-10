@@ -1,0 +1,9 @@
+# DeepTrace question and evidence map
+
+Use this workflow after initial evidence collection when decisions depend on several separately testable questions. Give each question a provisional proposition the reviewer can support or contradict. Capture a prerequisite only when the dependent question uses its answer. Use the output to decide where a further source could change the report.
+
+Pass one version-1 JSON object to `scripts/trace.py` through stdin. It reads up to 2 MiB and exits 2 on an invalid request. The request has a `query`, `as_of` date, up to 40 `questions`, the evidence `records` described in [the evidence workflow](workflow.md), and up to 350 `findings`. A question has a unique `id`, its `question` text and optional `depends_on` IDs. Each finding has a `question_id`, `evidence_id`, verbatim `quote` and a reviewer-assigned `relation` of `supports`, `contradicts` or `partial`.
+
+The helper verifies that IDs exist, dependency links form a directed acyclic graph and finding quotes occur verbatim in the cited records. It prioritizes eligible primary sources, identifies direct conflicts, and distinguishes partial coverage and evidence gaps. When `max_age_days` is set, undated or stale findings remain visible without contributing to the question verdict. A supported or contradicted proposition has an eligible decisive relation. A conflict, partial result or gap keeps downstream dependencies visible.
+
+For a release-policy example, check the website upload cap before deciding what files the consumer receives. A website file-count passage alone supports the first proposition. The second stays a gap until the reviewer opens the consumer-delivery guidance. Cite both records when drawing a conclusion across the two surfaces. Use the chronological record and publication dates to explain conflict rather than guessing which source wins.
