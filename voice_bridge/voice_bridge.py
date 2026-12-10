@@ -22,16 +22,34 @@ import time
 import uuid
 from pathlib import Path
 from dataclasses import dataclass, field
+from importlib.metadata import PackageNotFoundError, version as package_version
+from urllib.parse import urlsplit
 
 import httpx
 from dotenv import load_dotenv
+from packaging.version import Version
 
 load_dotenv()
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")  # reuse keys from the enclosing Nova project when present
 log = logging.getLogger("voice_bridge")
 
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost"}
 GOODBYE = re.compile(r"\b(?:bye|goodbye|that'?s all|that is all|we'?re done|i'?m done|end (?:the )?call|hang up|talk later|"
                      r"go ahead and (?:build|ship|continue)|sounds good,? (?:go|ship))\b", re.I)
+PUBLIC_DEPENDENCY_FLOORS = {"gradio": "6.16.0", "pillow": "13.0.0", "starlette": "1.3.1"}
+
+
+def require_patched_public_dependencies():
+    for package, minimum in PUBLIC_DEPENDENCY_FLOORS.items():
+        try:
+            installed = Version(package_version(package))
+        except PackageNotFoundError:
+            installed = Version("0")
+        if installed < Version(minimum):
+            raise RuntimeError(
+                f"Public voice review requires patched dependencies ({package}>={minimum}). "
+                "Keep the call page on loopback until the bridge stack passes its dependency audit."
+            )
 
 
 def _env_float(name, default):
@@ -70,8 +88,14 @@ class _Bridge:
         self.call_lock = threading.Lock()  # one review call at a time
         self.server_lock = threading.Lock()
         self.started = False
+        self.server_authenticated = False
         self.stt = self.tts = self.tts_options = None
         self.llm = self.llm_model = None
+
+    @property
+    def phone_notice_available(self):
+        page = urlsplit(self.public_url)
+        return bool(self.topic and self.server_authenticated and page.scheme == "https" and page.hostname not in LOOPBACK_HOSTS)
 
     # ---------- lazy setup ----------
     def _models(self):
@@ -98,21 +122,35 @@ class _Bridge:
             else:
                 raise RuntimeError("Set GROQ_API_KEY, GEMINI_API_KEY or NVIDIA_API_KEY in the environment or .env")
 
-    def ensure_server(self):
-        """Start the FastRTC call page once, in a daemon thread; later calls reuse it."""
+    def ensure_server(self, *, public=False):
+        """Start the loopback call page once and require authentication for public forwarding."""
         with self.server_lock:
+            if self.host not in LOOPBACK_HOSTS:
+                raise RuntimeError("VOICE_BRIDGE_HOST must be a loopback address.")
+            page = urlsplit(self.public_url)
+            remote_page = page.hostname not in LOOPBACK_HOSTS
+            if remote_page and (page.scheme != "https" or not page.hostname or page.username or page.password):
+                raise RuntimeError("PUBLIC_TUNNEL_URL must use HTTPS.")
+            public = public or remote_page
+            password = os.getenv("VOICE_BRIDGE_PASSWORD", "")
+            if public and (len(password) < 16 or password.isspace()):
+                raise RuntimeError("Set VOICE_BRIDGE_PASSWORD to at least 16 characters for a public call page.")
+            if public:
+                require_patched_public_dependencies()
             if self.started:
+                if public and not self.server_authenticated:
+                    raise RuntimeError("Restart the voice bridge with authentication before forwarding the call page.")
                 return
+            os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
             self._models()
             from fastrtc import ReplyOnPause, Stream
 
             stream = Stream(ReplyOnPause(self._reply, startup_fn=self._greet, can_interrupt=True),
                             modality="audio", mode="send-receive", concurrency_limit=1, time_limit=None)
-            thread = threading.Thread(target=lambda: stream.ui.launch(server_name=self.host, server_port=self.port,
-                                                                      prevent_thread_lock=True, show_error=True, quiet=True),
-                                      name="voice-bridge-server", daemon=True)
-            thread.start()
-            thread.join(timeout=60)
+            auth = ("nova", password) if password else None
+            stream.ui.launch(server_name=self.host, server_port=self.port, prevent_thread_lock=True,
+                             share=False, show_error=False, quiet=True, auth=auth, enable_monitoring=False)
+            self.server_authenticated = auth is not None
             self.started = True
             log.info("Voice bridge call page on http://%s:%s (public: %s)", self.host, self.port, self.public_url)
 
@@ -181,20 +219,20 @@ class _Bridge:
 
     # ---------- notification ----------
     def _ring(self, session):
-        if not self.topic:
-            log.warning("NTFY_TOPIC is not set; open %s to join the call", self.public_url)
+        if not self.phone_notice_available:
             return False
-        body = f"{session.status_summary[:300]}\n\nTap to join the voice review."
+        body = "Tap to join the voice review."
         headers = {"Title": "Your agent wants a quick voice review", "Priority": "urgent", "Tags": "telephone_receiver,rotating_light",
                    "Click": self.public_url, "Actions": f"view, Join call, {self.public_url}, clear=true"}
         if session.preview_url:
             headers["Actions"] += f"; view, Open preview, {session.preview_url}"
         try:
-            response = httpx.post(f"{self.ntfy_server}/{self.topic}", content=body.encode(), headers=headers, timeout=15)
+            response = httpx.post(f"{self.ntfy_server}/{self.topic}", content=body.encode(), headers=headers,
+                                  timeout=15, trust_env=False)
             response.raise_for_status()
             return True
         except httpx.HTTPError as exc:
-            log.error("ntfy notification failed: %s", exc)
+            log.error("ntfy notification failed (%s)", type(exc).__name__)
             return False
 
     # ---------- public entry ----------
@@ -207,8 +245,8 @@ class _Bridge:
             session = _Session(uuid.uuid4().hex[:8], status_summary.strip(), questions.strip(), (preview_url or "").strip())
             with self.state_lock:
                 self.session = session
-            rang = self._ring(session)
             try:
+                rang = self._ring(session)
                 if not session.joined.wait(join_timeout):
                     session.end_reason = "owner did not join"
                     return (f"[voice review {session.id}] The owner did not join the call within {int(join_timeout)} s"

@@ -16,7 +16,6 @@ from .domain import Candidate, MissionInput, NovaError
 from . import provenance
 from .profile import compact, detail
 from .store import encoded
-from .toolkit import CALL_REQUEST
 from uuid import uuid4
 
 ACTION_TOOLS = {"start_mission", "control_mission", "draft_email", "open_dashboard", "whatsapp_message", "email_owner",
@@ -332,10 +331,10 @@ class Agent:
         signature = json.dumps([name, args], sort_keys=True)
         token, fetches = provenance.begin()
         try:
-            if name == "email_owner" and not OWNER_REQUEST.search(text):
-                raise NovaError("tool_guard", "The owner did not ask to be emailed. Do not use email_owner for this request.")
-            if name == "call_owner" and not CALL_REQUEST.search(text):
-                raise NovaError("tool_guard", "The owner did not ask for a call. Offer to call instead of calling.")
+            if name == "email_owner" and not immediate_owner_request(OWNER_EMAIL_REQUEST, text):
+                raise NovaError("tool_guard", "Ask the owner for a direct request to email their inbox.")
+            if name == "call_owner" and not immediate_owner_request(OWNER_CALL_REQUEST, text):
+                raise NovaError("tool_guard", "Ask the owner for a direct request to call now.")
             if name == "call_owner" and sum(step["tool"] == "call_owner" for step in reply.steps) > 1:
                 raise NovaError("tool_guard", "One call per request; the phone is already ringing.")
             if name == "draft_email" and sum(step["tool"] == "draft_email" for step in reply.steps) > 1:
@@ -653,15 +652,32 @@ class Agent:
         return {"say": say, "message_id": message["id"], "status": message["status"]}
 
 
-OWNER_REQUEST = re.compile(r"\b(?:email|mail|send)\s+(?:me|myself|it to me|that to me|this to me|a (?:report|summary) to me)\b|"
-                           r"\b(?:my (?:inbox|email|mail))\b|\bto me\b", re.I)
+REQUEST_PREFIX = r"\s*(?:(?:hey\s+)?(?:nova|jarvis)[,\s]+)?(?:(?:can|could|will|would)\s+you\s+)?(?:please[,\s]+)?"
+OWNER_EMAIL_REQUEST = re.compile(
+    REQUEST_PREFIX + r"(?:e-?mail\s+(?:me|myself)\b|(?:e-?mail|send)\s+[^.!?\n]{1,120}\s+to\s+my\s+(?:inbox|e-?mail)\b)",
+    re.I,
+)
+OWNER_CALL_REQUEST = re.compile(
+    REQUEST_PREFIX + r"(?:call|phone|ring|dial)\s+(?:me|my phone)\b"
+    r"(?=\s*(?:[.!?]?\s*$|,?\s*(?:now|please|about|to discuss)\b))", re.I,
+)
+DEFERRED_CONTACT = re.compile(
+    r"\b(?:after|before|if|once|unless|until|when|later|tomorrow|tonight|"
+    r"next\s+(?:day|week|month|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|"
+    r"in\s+(?:\d+|a|an|one|two|three|four|five|few|several)\s+(?:minutes?|hours?|days?|weeks?)|"
+    r"at\s+(?:\d{1,2}(?::\d{2})?|noon|midnight)|don't|do\s+not|not\s+yet|hold\s+off|cancel\s+that)\b", re.I,
+)
 LOOKUP = re.compile(r"\b(?:search|google|look (?:it |this |that )?up|latest|news|today|current(?:ly)?|right now|research|"
                     r"find (?:out|me|the|a|an|their|contact)|price of|weather|who is|website|contact|email|whatsapp|"
                     r"reach out|mission|status|remember)\b|https?://|\w\.(?:com|in|org|net|io|ai|co|studio)\b", re.I)
 
 
 def needs_tool(text):
-    return bool(LOOKUP.search(text))
+    return bool(LOOKUP.search(text) or immediate_owner_request(OWNER_CALL_REQUEST, text))
+
+
+def immediate_owner_request(pattern, text):
+    return bool(pattern.match(text) and not DEFERRED_CONTACT.search(text.replace("’", "'")))
 
 
 def fact_lines(name, result):

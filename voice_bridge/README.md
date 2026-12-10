@@ -17,14 +17,15 @@ feedback = call_user_for_review(
 
 ## Use it from Nova
 
-Start the bridge once (it opens a fresh Cloudflare tunnel each time, so you never edit `PUBLIC_TUNNEL_URL`):
+Leave `PUBLIC_TUNNEL_URL` empty for local use. Start the bridge to open the call page on this machine:
 
 ```sh
 cd voice_bridge && .venv/bin/python control.py
 ```
 
-Then say or type to Nova: **"call me"**, "ring me about the Regal Muse concept", or "you need something from me, phone me".
-Nova's `call_owner` tool rings your phone through ntfy and replies at once. When the call ends, your instructions and the
+Public forwarding with `--tunnel` or `PUBLIC_TUNNEL_URL` is blocked with the current FastRTC dependency constraints. A patched public deployment also requires a unique `VOICE_BRIDGE_PASSWORD` of at least 16 characters in `voice_bridge/.env`. Sign in as `nova` with that password. [Standalone release audit](../docs/standalone-release-audit.md)
+
+Say or type **"call me"** or **"ring me about the Regal Muse concept"**. For local use, open the URL printed by the bridge on the same device. The bridge publishes an ntfy notification only when remote review is available. When the call ends, your instructions and the
 transcript are saved in **Memory** and announced in the dashboard's live activity. Nova only calls you, never other numbers,
 and only when you ask for a call. Calling real phone numbers would need a paid telephony provider such as Twilio.
 
@@ -36,21 +37,20 @@ and only when you ask for a call. Calling real phone numbers would need a paid t
 4. Say "that's all", "bye" or "go ahead and ship it" to end the call, or just hang up; the call ends after `VOICE_BRIDGE_IDLE_TIMEOUT` seconds of silence.
 5. `call_user_for_review` returns your instructions as bullet points, followed by the full transcript.
 
-The function blocks until the call ends. Calls are queued, so two triggers never talk over each other. The server starts once in a daemon thread and is reused.
+The Python function blocks until the call ends and serializes concurrent requests. The control API rejects a new request while a call is active and retains the last 20 completed or failed calls in memory. Local control clients must send `X-Nova-Owner: 1` for `/calls` and `/calls/{id}`. This header is a browser request guard. The API relies on loopback access for native clients.
 
 ## Setup
 
 ```sh
 cd voice_bridge
 uv venv --python 3.12 && uv pip install -r requirements.txt   # or: python -m venv .venv && pip install -r requirements.txt
-cp .env.example .env                                         # add GROQ_API_KEY and NTFY_TOPIC
-cloudflared tunnel --url http://127.0.0.1:7860               # put the https URL it prints in PUBLIC_TUNNEL_URL
-python voice_bridge.py                                       # places a demo call
+cp .env.example .env                                         # configure a model provider
+python control.py                                            # starts local review and the control API
 ```
 
 - **Phone ringing.** Install the ntfy app (Android or iOS), subscribe to your `NTFY_TOPIC`, and allow urgent or high-priority notifications to break through Do Not Disturb. ntfy rings through the app, not through a phone number. Placing a real call to a phone number would need a paid telephony provider such as Twilio.
-- **Topic privacy.** Use a long, random topic name, because anyone who knows it can notify you. For a private alternative, self-host ntfy and set `NTFY_SERVER`.
-- **Tunnel.** WebRTC needs HTTPS on your phone, so use a Cloudflare quick tunnel or ngrok. If your network blocks peer-to-peer media, configure a TURN server in FastRTC's `rtc_configuration`.
+- **Topic privacy.** Use a long, random topic name. Anyone with access to the topic can see the notification, which includes the call URL and any preview link. For a private alternative, use an access-controlled ntfy server and set `NTFY_SERVER`.
+- **Remote review.** Wait for a patched bridge dependency set before forwarding the call page. Remote WebRTC also needs HTTPS and may need a TURN server on networks that block peer-to-peer media.
 
 ## Verified locally
 
