@@ -1,0 +1,18 @@
+{
+  "codex_version": "codex-cli 0.176.0-alpha.10",
+  "discovered": [
+    "nova-context-optimizer",
+    "nova-deep-research",
+    "nova-document-intelligence",
+    "nova-executive-reports",
+    "nova-fact-check",
+    "nova-lead-intelligence",
+    "nova-market-intelligence",
+    "nova-orchestrator",
+    "nova-smart-outreach",
+    "nova-voice-briefing"
+  ],
+  "missing": [],
+  "control_matches": [],
+  "model_turns": 0
+}

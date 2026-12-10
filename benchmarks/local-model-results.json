@@ -1,0 +1,629 @@
+{
+  "protocol": "nova-context-model-v1",
+  "measured_at": "2026-12-10T19:15:24+05:30",
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.12",
+    "ollama": "0.32.5"
+  },
+  "source_sha256": "032d285a9363d03d3c4a563b382928c4cbda0b276e8bf826acf86e925a2705b8",
+  "fixture_sha256": "1a38454fda233d8d004c907d0b9333a9de006459909ec75b38ea8ee938e0b338",
+  "model": {
+    "tag": "qwen3:4b-instruct-2507-q4_K_M",
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3",
+      "families": [
+        "qwen3"
+      ],
+      "parameter_size": "4.0B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 262144,
+      "embedding_length": 2560
+    }
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 91,
+    "num_ctx": 4096,
+    "num_predict": 180
+  },
+  "cloud_calls": 0,
+  "results": [
+    {
+      "case": "supplier-list-price",
+      "split": "development",
+      "generation_order": [
+        "baseline",
+        "selected"
+      ],
+      "selection_ms": 20.151,
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "unrelated",
+          "current"
+        ],
+        "response": "{\"findings\":[{\"evidence_id\":\"current\",\"quote\":\"Harbor Labs costs USD 36 per seat in September.\"}]}",
+        "prompt_tokens": 1141,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 28,
+        "duration_ms": 3373.448375,
+        "model_load_ms": 1639.990042,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 1,
+        "valid_citations": 1,
+        "expected_facts": 1,
+        "answer_facts": 1,
+        "missing_answer_facts": [],
+        "abstained": false
+      },
+      "selected": {
+        "evidence_ids": [
+          "current",
+          "account",
+          "asset",
+          "audit"
+        ],
+        "response": "{\"findings\":[{\"evidence_id\":\"current\",\"quote\":\"Harbor Labs costs USD 36 per seat in September.\"}]}",
+        "prompt_tokens": 392,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 28,
+        "duration_ms": 1076.213708,
+        "model_load_ms": 89.757708,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 1,
+        "valid_citations": 1,
+        "expected_facts": 1,
+        "answer_facts": 1,
+        "missing_answer_facts": [],
+        "abstained": false
+      }
+    },
+    {
+      "case": "permit-deadline",
+      "split": "development",
+      "generation_order": [
+        "selected",
+        "baseline"
+      ],
+      "selection_ms": 22.658,
+      "selected": {
+        "evidence_ids": [
+          "correct",
+          "other",
+          "account",
+          "asset"
+        ],
+        "response": "{\"findings\":[{\"evidence_id\":\"correct\",\"quote\":\"Submit the lake access permit by October 6 at noon.\"}]}",
+        "prompt_tokens": 387,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 27,
+        "duration_ms": 1019.768333,
+        "model_load_ms": 82.351041,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 1,
+        "valid_citations": 1,
+        "expected_facts": 1,
+        "answer_facts": 1,
+        "missing_answer_facts": [],
+        "abstained": false
+      },
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "correct",
+          "other"
+        ],
+        "response": "{\"findings\":[{\"evidence_id\":\"correct\",\"quote\":\"Submit the lake access permit by October 6 at noon.\"}]}",
+        "prompt_tokens": 1133,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 27,
+        "duration_ms": 1761.439041,
+        "model_load_ms": 82.490916,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 1,
+        "valid_citations": 1,
+        "expected_facts": 1,
+        "answer_facts": 1,
+        "missing_answer_facts": [],
+        "abstained": false
+      }
+    },
+    {
+      "case": "compare-support-hours",
+      "split": "development",
+      "generation_order": [
+        "baseline",
+        "selected"
+      ],
+      "selection_ms": 32.143,
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "silver",
+          "gold",
+          "bronze"
+        ],
+        "response": "{\"findings\":[{\"evidence_id\":\"silver\",\"quote\":\"The Silver plan includes 20 support hours each quarter.\"},{\"evidence_id\":\"gold\",\"quote\":\"The Gold plan includes 48 support hours each quarter.\"}]}",
+        "prompt_tokens": 1201,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 48,
+        "duration_ms": 2383.998834,
+        "model_load_ms": 81.492917,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 2,
+        "valid_citations": 2,
+        "expected_facts": 2,
+        "answer_facts": 2,
+        "missing_answer_facts": [],
+        "abstained": false
+      },
+      "selected": {
+        "evidence_ids": [
+          "gold",
+          "silver",
+          "asset",
+          "audit"
+        ],
+        "response": "{\"findings\":[{\"evidence_id\":\"gold\",\"quote\":\"The Gold plan includes 48 support hours each quarter.\"},{\"evidence_id\":\"silver\",\"quote\":\"The Silver plan includes 20 support hours each quarter.\"}]}",
+        "prompt_tokens": 382,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 48,
+        "duration_ms": 1546.62175,
+        "model_load_ms": 82.884834,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 2,
+        "valid_citations": 2,
+        "expected_facts": 2,
+        "answer_facts": 2,
+        "missing_answer_facts": [],
+        "abstained": false
+      }
+    },
+    {
+      "case": "mandatory-inclusion",
+      "split": "development",
+      "generation_order": [
+        "selected",
+        "baseline"
+      ],
+      "selection_ms": 22.416,
+      "selected": {
+        "evidence_ids": [
+          "control",
+          "renewal",
+          "account",
+          "asset"
+        ],
+        "response": "{\"findings\": []}",
+        "prompt_tokens": 381,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 7,
+        "duration_ms": 557.706167,
+        "model_load_ms": 83.023167,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 0,
+        "valid_citations": 0,
+        "expected_facts": 2,
+        "answer_facts": 0,
+        "missing_answer_facts": [
+          "control",
+          "renewal"
+        ],
+        "abstained": true
+      },
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "control",
+          "renewal"
+        ],
+        "response": "{\"findings\":[{\"evidence_id\":\"renewal\",\"quote\":\"Rotate access tokens every 45 days.\"}]}",
+        "prompt_tokens": 1127,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 26,
+        "duration_ms": 1742.581125,
+        "model_load_ms": 81.869666,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 1,
+        "valid_citations": 1,
+        "expected_facts": 2,
+        "answer_facts": 1,
+        "missing_answer_facts": [
+          "control"
+        ],
+        "abstained": false
+      }
+    },
+    {
+      "case": "late-query",
+      "split": "held-out",
+      "generation_order": [
+        "baseline",
+        "selected"
+      ],
+      "selection_ms": 29.256,
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "prior",
+          "video",
+          "power",
+          "updated"
+        ],
+        "response": "{\"findings\":[{\"evidence_id\":\"updated\",\"quote\":\"The annual visit is confirmed for March 8 at 14:30.\"}]}",
+        "prompt_tokens": 1272,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 32,
+        "duration_ms": 2045.480625,
+        "model_load_ms": 82.822458,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 1,
+        "valid_citations": 1,
+        "expected_facts": 1,
+        "answer_facts": 1,
+        "missing_answer_facts": [],
+        "abstained": false
+      },
+      "selected": {
+        "evidence_ids": [
+          "updated",
+          "video",
+          "power",
+          "prior"
+        ],
+        "response": "{\"findings\":[{\"evidence_id\":\"updated\",\"quote\":\"The annual visit is confirmed for March 8 at 14:30.\"}]}",
+        "prompt_tokens": 375,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 32,
+        "duration_ms": 1164.100959,
+        "model_load_ms": 81.857375,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 1,
+        "valid_citations": 1,
+        "expected_facts": 1,
+        "answer_facts": 1,
+        "missing_answer_facts": [],
+        "abstained": false
+      }
+    },
+    {
+      "case": "competing-release-notices",
+      "split": "held-out",
+      "generation_order": [
+        "selected",
+        "baseline"
+      ],
+      "selection_ms": 21.636,
+      "selected": {
+        "evidence_ids": [
+          "approved",
+          "draft",
+          "audit",
+          "asset"
+        ],
+        "response": "{\"findings\":[{\"evidence_id\":\"approved\",\"quote\":\"Revision B set the approved release date to May 13.\"},{\"evidence_id\":\"draft\",\"quote\":\"Revision A listed an expected release of April 22.\"}]}",
+        "prompt_tokens": 391,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 49,
+        "duration_ms": 1497.4415,
+        "model_load_ms": 82.690792,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 2,
+        "valid_citations": 2,
+        "expected_facts": 2,
+        "answer_facts": 2,
+        "missing_answer_facts": [],
+        "abstained": false
+      },
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "draft",
+          "approved",
+          "other"
+        ],
+        "response": "{\"findings\":[{\"evidence_id\":\"draft\",\"quote\":\"Revision A listed an expected release of April 22.\"},{\"evidence_id\":\"approved\",\"quote\":\"Revision B set the approved release date to May 13.\"}]}",
+        "prompt_tokens": 1209,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 49,
+        "duration_ms": 2312.991459,
+        "model_load_ms": 83.38875,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 2,
+        "valid_citations": 2,
+        "expected_facts": 2,
+        "answer_facts": 2,
+        "missing_answer_facts": [],
+        "abstained": false
+      }
+    },
+    {
+      "case": "diacritics-and-currency",
+      "split": "held-out",
+      "generation_order": [
+        "baseline",
+        "selected"
+      ],
+      "selection_ms": 22.554,
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "tarif",
+          "tarif-equinoxe"
+        ],
+        "response": "{\"findings\":[{\"evidence_id\":\"tarif\",\"quote\":\"Le tarif pour L'\u00c9toile est de 41 \u20ac par si\u00e8ge.\"}]}",
+        "prompt_tokens": 1172,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 35,
+        "duration_ms": 2040.657542,
+        "model_load_ms": 85.09975,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 1,
+        "valid_citations": 1,
+        "expected_facts": 1,
+        "answer_facts": 1,
+        "missing_answer_facts": [],
+        "abstained": false
+      },
+      "selected": {
+        "evidence_ids": [
+          "tarif",
+          "tarif-equinoxe",
+          "account",
+          "asset"
+        ],
+        "response": "{\"findings\":[{\"evidence_id\":\"tarif\",\"quote\":\"Le tarif pour L'\u00c9toile est de 41 \u20ac par si\u00e8ge.\"}]}",
+        "prompt_tokens": 426,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 35,
+        "duration_ms": 1295.491208,
+        "model_load_ms": 83.1665,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 1,
+        "valid_citations": 1,
+        "expected_facts": 1,
+        "answer_facts": 1,
+        "missing_answer_facts": [],
+        "abstained": false
+      }
+    },
+    {
+      "case": "alias-without-lexical-overlap",
+      "split": "held-out",
+      "generation_order": [
+        "selected",
+        "baseline"
+      ],
+      "selection_ms": 27.624,
+      "selected": {
+        "evidence_ids": [
+          "article",
+          "account"
+        ],
+        "response": "{\"findings\": []}",
+        "prompt_tokens": 236,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 7,
+        "duration_ms": 447.361917,
+        "model_load_ms": 90.992667,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 0,
+        "valid_citations": 0,
+        "expected_facts": 1,
+        "answer_facts": 0,
+        "missing_answer_facts": [
+          "answer"
+        ],
+        "abstained": true
+      },
+      "baseline": {
+        "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
+          "article",
+          "billing",
+          "answer"
+        ],
+        "response": "{\"findings\":[{\"evidence_id\":\"billing\",\"quote\":\"A former help post mentioned 12 days before charges resume.\"}]}",
+        "prompt_tokens": 1197,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 28,
+        "duration_ms": 1838.168459,
+        "model_load_ms": 83.899834,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 1,
+        "valid_citations": 1,
+        "expected_facts": 1,
+        "answer_facts": 0,
+        "missing_answer_facts": [
+          "answer"
+        ],
+        "abstained": false
+      }
+    }
+  ],
+  "summary": {
+    "development": {
+      "baseline": {
+        "prompt_tokens": 4602,
+        "output_tokens": 129,
+        "citations": 5,
+        "valid_citations": 5,
+        "expected_facts": 6,
+        "answer_facts": 5,
+        "schema_valid": 4,
+        "abstentions": 0,
+        "median_generate_ms": 2072.7
+      },
+      "selected": {
+        "prompt_tokens": 1542,
+        "output_tokens": 110,
+        "citations": 4,
+        "valid_citations": 4,
+        "expected_facts": 6,
+        "answer_facts": 4,
+        "schema_valid": 4,
+        "abstentions": 1,
+        "median_generate_ms": 1048.0
+      },
+      "prompt_token_reduction": 0.664928
+    },
+    "held-out": {
+      "baseline": {
+        "prompt_tokens": 4850,
+        "output_tokens": 144,
+        "citations": 5,
+        "valid_citations": 5,
+        "expected_facts": 5,
+        "answer_facts": 4,
+        "schema_valid": 4,
+        "abstentions": 0,
+        "median_generate_ms": 2043.1
+      },
+      "selected": {
+        "prompt_tokens": 1428,
+        "output_tokens": 123,
+        "citations": 4,
+        "valid_citations": 4,
+        "expected_facts": 5,
+        "answer_facts": 4,
+        "schema_valid": 4,
+        "abstentions": 1,
+        "median_generate_ms": 1229.8
+      },
+      "prompt_token_reduction": 0.705567
+    },
+    "all": {
+      "baseline": {
+        "prompt_tokens": 9452,
+        "output_tokens": 273,
+        "citations": 10,
+        "valid_citations": 10,
+        "expected_facts": 11,
+        "answer_facts": 9,
+        "schema_valid": 8,
+        "abstentions": 0,
+        "median_generate_ms": 2043.1
+      },
+      "selected": {
+        "prompt_tokens": 2970,
+        "output_tokens": 233,
+        "citations": 8,
+        "valid_citations": 8,
+        "expected_facts": 11,
+        "answer_facts": 8,
+        "schema_valid": 8,
+        "abstentions": 2,
+        "median_generate_ms": 1120.2
+      },
+      "prompt_token_reduction": 0.685781
+    }
+  }
+}
