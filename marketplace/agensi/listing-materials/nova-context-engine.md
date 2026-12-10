@@ -64,7 +64,7 @@ No network access required by the helper. Supplied JSON evidence records. No fil
 
 ## Known limitations
 
-The limit measures serialized UTF-8 bytes, and host context limits may use tokens. Lexical relevance can miss paraphrases. The available benchmark showed a recall tradeoff, so inspect omitted records before drawing conclusions.
+The limit measures serialized UTF-8 bytes, and host context limits may use tokens. Lexical relevance can miss paraphrases. Inspect omitted records before drawing conclusions. A retry can increase input use for an individual request.
 
 ## Troubleshooting
 

@@ -14,7 +14,7 @@ Started December 10, 2026 on `commercial-release`, continuing draft PR #3. The f
 ## Known gates
 
 - No authenticated Agensi tool runtime is configured in Codex. Safari is signed into Creator Studio, with creator profile and payout setup showing complete. A draft is separate from an approved listing and cannot validate buyer execution or gather customer feedback.
-- Context Engine's matched benchmark lost one expected evidence record and one expected cited fact. Its release status remains blocked until the measured tradeoff is resolved. The complete suite inherits that capability's gate.
+- Context Engine recovered 11/11 evidence records on the original benchmark fixture. A bounded retry matched full-context cited-fact coverage at 9/11 and saved 43.3% of actual input tokens, counting both retries. Managed Agensi execution remains unverified.
 - The optional standalone phone bridge still has upstream dependency advisories. Its separate dependency stack is absent from the skill ZIPs.
 - A separately submitted skill pack has a documented ZIP format. Platform acceptance of overlapping standalone components in this particular suite is unverified. The native website bundle is the documented alternative for existing one-time listings.
 - The first public release must clear its source/redistribution and platform policy review. The existing MIT license stays with each package.

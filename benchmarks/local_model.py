@@ -177,6 +177,7 @@ def summarize(rows):
             **{field: sum(item[field] for item in results) for field in fields},
             "schema_valid": sum(item["schema_valid"] for item in results),
             "abstentions": sum(item["abstained"] for item in results),
+            "generation_calls": sum(item.get("generation_calls", 1) for item in results),
             "median_generate_ms": round(median(item["duration_ms"] for item in results), 1),
         }
     summary["prompt_token_reduction"] = round(
@@ -215,13 +216,29 @@ def main() -> int:
             }
             for name in order:
                 row[name] = arm(port, args.model, payload, inputs[name], case["facts"], deadline)
+            first_attempt = row["selected"]
+            if (
+                not first_attempt["valid_citations"]
+                or first_attempt["valid_citations"] != first_attempt["citations"]
+            ) and inputs["selected"] != inputs["baseline"]:
+                retry = arm(port, args.model, payload, inputs["baseline"], case["facts"], deadline)
+                row["selected"] = {
+                    **retry,
+                    "initial_attempt": first_attempt,
+                    "generation_calls": 2,
+                }
+                for field in (
+                    "prompt_tokens", "cached_prompt_tokens", "output_tokens",
+                    "duration_ms", "model_load_ms",
+                ):
+                    row["selected"][field] += first_attempt[field]
             rows.append(row)
 
     summary = {split: summarize([row for row in rows if row["split"] == split])
                for split in ("development", "held-out")}
     summary["all"] = summarize(rows)
     raw = {
-        "protocol": "nova-context-model-v1",
+        "protocol": "nova-context-model-v2",
         "measured_at": datetime.now(ZoneInfo("Asia/Kolkata")).isoformat(timespec="seconds"),
         "environment": {"platform": platform.platform(), "python": platform.python_version(), "ollama": runtime},
         "source_sha256": hashlib.sha256(SCRIPT.read_bytes()).hexdigest(),

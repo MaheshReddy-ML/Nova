@@ -26,38 +26,28 @@ uv run --isolated --no-project --python 3.12 --with tiktoken==0.12.0 \
   python -m benchmarks.context --output output/context-results.json
 ```
 
-The benchmark evaluates the same eight queries and evidence corpora with and without selection. The baseline includes the full evidence list. The selected arm applies a fixed evidence byte budget and serializes the same query and returned evidence using the same compact JSON format. Both arms count tokens with `cl100k_base` from `tiktoken` 0.12.0. Each selected case is run five times. Process timing includes JSON transport and Python startup. The token totals exclude tool envelopes and model messages. The fixture includes four development cases and four held-out cases. Held-out cases were excluded from optimizer tuning.
+The benchmark evaluates the same eight queries and evidence corpora with and without selection. The baseline includes the full evidence list. The selected arm applies a fixed evidence byte budget and serializes the same query and returned evidence using the same compact JSON format. Both arms count tokens with `cl100k_base` from `tiktoken` 0.12.0. Each selected case is run five times. Process timing includes JSON transport and Python startup. The token totals exclude tool envelopes and model messages. The fixture includes four development cases and four held-out cases. The original evaluation excluded held-out cases from tuning.
 
-| Split | Cases | Full context tokens | Selected context tokens | Reduction | Evidence recalled |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Development | 4 | 3,820 | 1,089 | 71.5% | 6/6 in both arms |
-| Held-out | 4 | 4,040 | 988 | 75.5% | 5/5 full, 4/5 selected |
-| All | 8 | 7,860 | 2,077 | 73.6% | 11/11 full, 10/11 selected |
-
-The selected arm preserved the exact expected fact substring for each retrieved ground-truth record. The worst case retrieved zero of one required answer records. The query used a colloquial service alias and the corresponding title and excerpt had no literal keyword overlap. A host can ask for the service name, retrieve the record using authorized search, or mark a known evidence ID as required. When those options fail, it should disclose insufficient evidence. The benchmark exceeds the 25% token reduction target, with a measurable recall regression that keeps the release gate open.
-
-The recorded median selected subprocess time was 19.3 ms on macOS arm64 with Python 3.12.12. [Raw deterministic context results](../benchmarks/context-results.json) include model-independent evidence metrics, per-run timing samples and source and fixture hashes.
+The updated selector retained all 11 expected evidence records and preserved the exact fact text in those records. Selection used 2,131 tokens versus 7,860 with full evidence, a 72.9% reduction. The original fixture contains four development and four previously held-out cases. The duration recovery fix was informed by an observed failure on that fixture, so this rerun is a regression check. [Raw deterministic context results](../benchmarks/context-results.json).
 
 ## Local model comparison
 
 ```sh
-python -m benchmarks.local_model --output output/local-model-results.json
+uv run --locked python -m benchmarks.local_model --output output/local-model-results.json
 ```
 
-Run this optional benchmark with the exact `qwen3:4b-instruct-2507-q4_K_M` model already present in Ollama's local cache. The script starts a temporary loopback server, verifies cloud mode is disabled and the model is cached, and shuts down the server after the comparison. The measured environment used Ollama 0.32.5 with the model digest recorded in the raw data. Both arms use an identical prompt and JSON output schema with a fixed seed, temperature zero, a 4,096-token context window and a 180-token output limit. Each arm generates once per case, with alternating arm order. Ollama reports actual prompt and generation tokens. [Ollama local mode](https://docs.ollama.com/faq), [generation metrics](https://docs.ollama.com/api/generate).
+The experiment used the cached `qwen3:4b-instruct-2507-q4_K_M` model with Ollama in loopback-only mode. Both arms used the same prompt and schema, a fixed seed, a 4,096-token context window and a 180-token output limit. When the selected arm abstained or failed citation verification, it retried once using the full supplied evidence. Both attempts count toward token and timing totals.
 
-| Metric | Full context | Selected context |
+| Metric | Full context | Selected with recovery |
 | --- | ---: | ---: |
-| Actual input tokens | 9,452 | 2,970 |
-| Actual output tokens | 273 | 233 |
-| Expected facts in cited answers | 9/11 | 8/11 |
-| Expected held-out facts in cited answers | 4/5 | 4/5 |
-| Quote and source ID matches | 10/10 | 8/8 |
-| Valid structured responses | 8/8 | 8/8 |
-| Abstentions | 0 | 2 |
-| Median generation time | 2.04 s | 1.12 s |
+| Actual input tokens | 9,452 | 5,358 |
+| Actual output tokens | 273 | 287 |
+| Expected facts in cited answers | 9/11 | 9/11 |
+| Expected facts in the four originally held-out cases | 4/5 | 4/5 |
+| Quote and source ID matches | 10/10 | 10/10 |
+| Generation calls | 8 | 10 |
 
-Selection reduced input tokens by 68.6%. The model abstained on the selected alias case after the optimizer dropped its relevant record. The full-context model instead cited a different record about a 12-day policy. That quote matched its source, but the expected policy was 17 days. Selection also caused a development-case abstention even though the expected records were present. Their presence alone did not ensure the model used them. This small paired run measures one local model's extraction behavior. It leaves model variability, general citation validity, external tools and marketplace latency unverified. [Raw local model results](../benchmarks/local-model-results.json).
+Selection with recovery reduced input tokens by 43.3%. The two systems missed the same expected facts. The measurements cover eight synthetic cases on one local model. Managed execution and performance with new inputs remain unverified. [Raw local model results](../benchmarks/local-model-results.json).
 
 ## Host compatibility
 

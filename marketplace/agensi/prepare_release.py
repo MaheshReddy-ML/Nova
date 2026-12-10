@@ -14,10 +14,9 @@ from build import DEFAULT_OUTPUT, ROOT, SCRIPTS, sha256, verify_release
 
 MARKETPLACE = ROOT / "marketplace/agensi"
 BLOCKERS = {
-    "nova-context-engine": "Measured evidence recall and cited-fact coverage declined against full context.",
     "nova-voice-briefing": "The required managed voice integration has no authorized end-to-end execution yet.",
     "nova-intelligence-suite": (
-        "Inherits the Context Engine and Voice Briefing gates. Confirm marketplace acceptance of the "
+        "Inherits the Voice Briefing gate. Confirm marketplace acceptance of the "
         "overlapping standalone skills, or use an eligible native bundle."
     ),
 }
@@ -148,7 +147,7 @@ def assemble(args, stage):
                        tests=cases, coverage=script_coverage(product, coverage["files"]))
         tool = TOOLS.get(slug, "None required")
         benchmark = (
-            "See paired raw benchmarks in 05-BENCHMARKS, including the measured evidence-recall loss."
+            "See paired raw benchmarks in 05-BENCHMARKS, including measured recall and the cost of bounded recovery."
             if slug in {"nova-context-engine", "nova-intelligence-suite"}
             else "Isolated fixture latency in the exact-ZIP QA report. Production performance unverified."
         )

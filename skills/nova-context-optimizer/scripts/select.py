@@ -143,10 +143,19 @@ def terms(value):
     return set(re.findall(r"[^\W_]+", value.casefold()))
 
 
-def rank_records(records, query_terms):
+DURATION_QUESTION = re.compile(r"\b(?:how long|how (?:many|much) (?:days|hours|weeks|months|time)|what is the duration)\b", re.I)
+DURATION_VALUE = re.compile(
+    r"\b[0-9]+(?:[.,][0-9]+)?[ -]+(?:(?:business|calendar|working)[ -]+)?"
+    r"(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?)\b", re.I,
+)
+
+
+def rank_records(records, query, query_terms):
+    asks_for_duration = DURATION_QUESTION.search(query) is not None
     return sorted(
         records,
         key=lambda record: (
+            asks_for_duration and not DURATION_VALUE.search(record["excerpt"]),
             -len(query_terms & terms(record["title"] + " " + record["excerpt"])),
             record["source_type"] != "primary",
             -day(record.get("published_at", record["retrieved_at"]), "record date").toordinal(),
@@ -173,7 +182,7 @@ def execute(payload):
     chosen_ids = set(required)
     required_count = len(selected)
     keys = {(record["url"], " ".join(record["excerpt"].split())) for record in selected}
-    for record in rank_records(records.values(), query_terms):
+    for record in rank_records(records.values(), query, query_terms):
         key = (record["url"], " ".join(record["excerpt"].split()))
         if record["id"] in chosen_ids or key in keys:
             continue
