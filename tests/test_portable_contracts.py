@@ -227,3 +227,20 @@ def test_document_rejects_unrepresentable_json_locations(key):
     })
     assert result.returncode == 2
     assert json.loads(result.stdout)["error"]["code"] == "invalid_input"
+
+
+def test_context_selection_uses_supplied_aliases_under_budget():
+    primary = {
+        "id": "schedule", "url": "https://example.org/cutoff",
+        "title": "Dispatch calendar", "excerpt": "The dispatch calendar closes on Thursday.",
+        "retrieved_at": "2026-12-01", "source_type": "primary",
+    }
+    distracting = {**primary, "id": "annex", "url": "https://example.org/annex",
+                   "title": "Annex map", "excerpt": "The meeting annex is east of the lobby."}
+    request = {"version": 1, "query": "Project Orion", "aliases": ["dispatch calendar"],
+               "records": [distracting, primary], "budget_chars": 280}
+    response = run_script("context-optimizer", "select.py", request)
+    assert response.returncode == 0
+    result = json.loads(response.stdout)
+    assert [record["id"] for record in result["records"]] == ["schedule"]
+    assert result["used_chars"] <= request["budget_chars"]
