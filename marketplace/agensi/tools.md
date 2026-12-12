@@ -24,8 +24,8 @@ These tools need an authorized Agensi MCP connection and an attachment on the ac
 
 | Listing | Attach only if the supplied workflow and live test use them |
 | --- | --- |
-| Nova Lite, Nova Deep Research, Nova Market Intelligence | Google organic results and single-page Markdown extraction |
-| Nova Outreach Intelligence | Public search, public page extraction, official register candidate search and verification of existing work addresses |
-| Nova Intelligence Suite | The four research and lead tools above, plus voice listing and text-to-speech |
+| NOVA Research Lite, NOVA DeepTrace Research, NOVA MarketRadar | Google organic results and single-page Markdown extraction |
+| NOVA Lead Intelligence | Public search, public page extraction, official register candidate search and verification of existing work addresses |
+| NOVA Intelligence Suite | The four research and lead tools above, plus voice listing and text-to-speech |
 
 The largest planned group has six attachments within the 10-tool limit. A pack uses one listing-level attachment set. Individual workflows should discover the minimum subset needed for the task. Local scripts take already-authorized input on standard input and make no Agensi calls. [What you can sell](https://www.agensi.io/docs/what-you-can-sell) · [Add tools to your skill](https://www.agensi.io/docs/tools-in-skills)

@@ -1,12 +1,12 @@
 {
-  "protocol": "nova-context-model-v1",
-  "measured_at": "2026-12-10T19:15:24+05:30",
+  "protocol": "nova-context-model-v2",
+  "measured_at": "2026-12-10T20:35:18+05:30",
   "environment": {
     "platform": "macOS-27.2.1-arm64-arm-64bit",
     "python": "3.12.12",
     "ollama": "0.32.5"
   },
-  "source_sha256": "032d285a9363d03d3c4a563b382928c4cbda0b276e8bf826acf86e925a2705b8",
+  "source_sha256": "7d7ce66eba0694ece9a90694fce9c3893f5621063192f681776ea4a9802fe725",
   "fixture_sha256": "1a38454fda233d8d004c907d0b9333a9de006459909ec75b38ea8ee938e0b338",
   "model": {
     "tag": "qwen3:4b-instruct-2507-q4_K_M",
@@ -39,7 +39,7 @@
         "baseline",
         "selected"
       ],
-      "selection_ms": 20.151,
+      "selection_ms": 20.626,
       "baseline": {
         "evidence_ids": [
           "account",
@@ -61,8 +61,8 @@
         "prompt_tokens": 1141,
         "cached_prompt_tokens": 0,
         "output_tokens": 28,
-        "duration_ms": 3373.448375,
-        "model_load_ms": 1639.990042,
+        "duration_ms": 3367.782375,
+        "model_load_ms": 1644.953208,
         "done_reason": "stop",
         "schema_valid": true,
         "citations": 1,
@@ -83,8 +83,8 @@
         "prompt_tokens": 392,
         "cached_prompt_tokens": 0,
         "output_tokens": 28,
-        "duration_ms": 1076.213708,
-        "model_load_ms": 89.757708,
+        "duration_ms": 1063.16475,
+        "model_load_ms": 82.407084,
         "done_reason": "stop",
         "schema_valid": true,
         "citations": 1,
@@ -102,7 +102,7 @@
         "selected",
         "baseline"
       ],
-      "selection_ms": 22.658,
+      "selection_ms": 21.484,
       "selected": {
         "evidence_ids": [
           "correct",
@@ -114,8 +114,8 @@
         "prompt_tokens": 387,
         "cached_prompt_tokens": 0,
         "output_tokens": 27,
-        "duration_ms": 1019.768333,
-        "model_load_ms": 82.351041,
+        "duration_ms": 1010.9315,
+        "model_load_ms": 82.008667,
         "done_reason": "stop",
         "schema_valid": true,
         "citations": 1,
@@ -146,8 +146,8 @@
         "prompt_tokens": 1133,
         "cached_prompt_tokens": 0,
         "output_tokens": 27,
-        "duration_ms": 1761.439041,
-        "model_load_ms": 82.490916,
+        "duration_ms": 1770.852875,
+        "model_load_ms": 83.362209,
         "done_reason": "stop",
         "schema_valid": true,
         "citations": 1,
@@ -165,7 +165,7 @@
         "baseline",
         "selected"
       ],
-      "selection_ms": 32.143,
+      "selection_ms": 28.707,
       "baseline": {
         "evidence_ids": [
           "account",
@@ -188,8 +188,8 @@
         "prompt_tokens": 1201,
         "cached_prompt_tokens": 0,
         "output_tokens": 48,
-        "duration_ms": 2383.998834,
-        "model_load_ms": 81.492917,
+        "duration_ms": 2306.07175,
+        "model_load_ms": 82.509042,
         "done_reason": "stop",
         "schema_valid": true,
         "citations": 2,
@@ -210,8 +210,8 @@
         "prompt_tokens": 382,
         "cached_prompt_tokens": 0,
         "output_tokens": 48,
-        "duration_ms": 1546.62175,
-        "model_load_ms": 82.884834,
+        "duration_ms": 1511.771625,
+        "model_load_ms": 83.191459,
         "done_reason": "stop",
         "schema_valid": true,
         "citations": 2,
@@ -229,31 +229,66 @@
         "selected",
         "baseline"
       ],
-      "selection_ms": 22.416,
+      "selection_ms": 23.159,
       "selected": {
         "evidence_ids": [
-          "control",
-          "renewal",
           "account",
-          "asset"
-        ],
-        "response": "{\"findings\": []}",
-        "prompt_tokens": 381,
-        "cached_prompt_tokens": 0,
-        "output_tokens": 7,
-        "duration_ms": 557.706167,
-        "model_load_ms": 83.023167,
-        "done_reason": "stop",
-        "schema_valid": true,
-        "citations": 0,
-        "valid_citations": 0,
-        "expected_facts": 2,
-        "answer_facts": 0,
-        "missing_answer_facts": [
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
           "control",
           "renewal"
         ],
-        "abstained": true
+        "response": "{\"findings\":[{\"evidence_id\":\"renewal\",\"quote\":\"Rotate access tokens every 45 days.\"}]}",
+        "prompt_tokens": 1508,
+        "cached_prompt_tokens": 0,
+        "output_tokens": 33,
+        "duration_ms": 1286.669125,
+        "model_load_ms": 166.73483299999998,
+        "done_reason": "stop",
+        "schema_valid": true,
+        "citations": 1,
+        "valid_citations": 1,
+        "expected_facts": 2,
+        "answer_facts": 1,
+        "missing_answer_facts": [
+          "control"
+        ],
+        "abstained": false,
+        "initial_attempt": {
+          "evidence_ids": [
+            "control",
+            "renewal",
+            "account",
+            "asset"
+          ],
+          "response": "{\"findings\": []}",
+          "prompt_tokens": 381,
+          "cached_prompt_tokens": 0,
+          "output_tokens": 7,
+          "duration_ms": 558.7395,
+          "model_load_ms": 82.963208,
+          "done_reason": "stop",
+          "schema_valid": true,
+          "citations": 0,
+          "valid_citations": 0,
+          "expected_facts": 2,
+          "answer_facts": 0,
+          "missing_answer_facts": [
+            "control",
+            "renewal"
+          ],
+          "abstained": true
+        },
+        "generation_calls": 2
       },
       "baseline": {
         "evidence_ids": [
@@ -276,8 +311,8 @@
         "prompt_tokens": 1127,
         "cached_prompt_tokens": 0,
         "output_tokens": 26,
-        "duration_ms": 1742.581125,
-        "model_load_ms": 81.869666,
+        "duration_ms": 1733.230833,
+        "model_load_ms": 81.928167,
         "done_reason": "stop",
         "schema_valid": true,
         "citations": 1,
@@ -297,7 +332,7 @@
         "baseline",
         "selected"
       ],
-      "selection_ms": 29.256,
+      "selection_ms": 26.631,
       "baseline": {
         "evidence_ids": [
           "account",
@@ -321,8 +356,8 @@
         "prompt_tokens": 1272,
         "cached_prompt_tokens": 0,
         "output_tokens": 32,
-        "duration_ms": 2045.480625,
-        "model_load_ms": 82.822458,
+        "duration_ms": 2038.678042,
+        "model_load_ms": 82.78075,
         "done_reason": "stop",
         "schema_valid": true,
         "citations": 1,
@@ -343,8 +378,8 @@
         "prompt_tokens": 375,
         "cached_prompt_tokens": 0,
         "output_tokens": 32,
-        "duration_ms": 1164.100959,
-        "model_load_ms": 81.857375,
+        "duration_ms": 1153.835,
+        "model_load_ms": 82.189375,
         "done_reason": "stop",
         "schema_valid": true,
         "citations": 1,
@@ -362,7 +397,7 @@
         "selected",
         "baseline"
       ],
-      "selection_ms": 21.636,
+      "selection_ms": 22.281,
       "selected": {
         "evidence_ids": [
           "approved",
@@ -374,8 +409,8 @@
         "prompt_tokens": 391,
         "cached_prompt_tokens": 0,
         "output_tokens": 49,
-        "duration_ms": 1497.4415,
-        "model_load_ms": 82.690792,
+        "duration_ms": 1505.226041,
+        "model_load_ms": 82.781833,
         "done_reason": "stop",
         "schema_valid": true,
         "citations": 2,
@@ -407,8 +442,8 @@
         "prompt_tokens": 1209,
         "cached_prompt_tokens": 0,
         "output_tokens": 49,
-        "duration_ms": 2312.991459,
-        "model_load_ms": 83.38875,
+        "duration_ms": 2302.636875,
+        "model_load_ms": 82.181,
         "done_reason": "stop",
         "schema_valid": true,
         "citations": 2,
@@ -426,7 +461,7 @@
         "baseline",
         "selected"
       ],
-      "selection_ms": 22.554,
+      "selection_ms": 29.973,
       "baseline": {
         "evidence_ids": [
           "account",
@@ -448,8 +483,8 @@
         "prompt_tokens": 1172,
         "cached_prompt_tokens": 0,
         "output_tokens": 35,
-        "duration_ms": 2040.657542,
-        "model_load_ms": 85.09975,
+        "duration_ms": 2004.417916,
+        "model_load_ms": 83.448875,
         "done_reason": "stop",
         "schema_valid": true,
         "citations": 1,
@@ -470,8 +505,8 @@
         "prompt_tokens": 426,
         "cached_prompt_tokens": 0,
         "output_tokens": 35,
-        "duration_ms": 1295.491208,
-        "model_load_ms": 83.1665,
+        "duration_ms": 1231.786459,
+        "model_load_ms": 84.210209,
         "done_reason": "stop",
         "schema_valid": true,
         "citations": 1,
@@ -489,28 +524,65 @@
         "selected",
         "baseline"
       ],
-      "selection_ms": 27.624,
+      "selection_ms": 24.179,
       "selected": {
         "evidence_ids": [
+          "account",
+          "audit",
+          "invoice",
+          "meeting",
+          "facilities",
+          "feedback",
+          "hiring",
+          "privacy",
+          "regional",
+          "asset",
+          "training",
+          "schedule",
           "article",
-          "account"
+          "billing",
+          "answer"
         ],
-        "response": "{\"findings\": []}",
-        "prompt_tokens": 236,
+        "response": "{\"findings\":[{\"evidence_id\":\"billing\",\"quote\":\"A former help post mentioned 12 days before charges resume.\"}]}",
+        "prompt_tokens": 1497,
         "cached_prompt_tokens": 0,
-        "output_tokens": 7,
-        "duration_ms": 447.361917,
-        "model_load_ms": 90.992667,
+        "output_tokens": 35,
+        "duration_ms": 1233.2943329999998,
+        "model_load_ms": 164.393,
         "done_reason": "stop",
         "schema_valid": true,
-        "citations": 0,
-        "valid_citations": 0,
+        "citations": 1,
+        "valid_citations": 1,
         "expected_facts": 1,
         "answer_facts": 0,
         "missing_answer_facts": [
           "answer"
         ],
-        "abstained": true
+        "abstained": false,
+        "initial_attempt": {
+          "evidence_ids": [
+            "answer",
+            "billing",
+            "article"
+          ],
+          "response": "{\"findings\": []}",
+          "prompt_tokens": 300,
+          "cached_prompt_tokens": 0,
+          "output_tokens": 7,
+          "duration_ms": 456.041792,
+          "model_load_ms": 81.985334,
+          "done_reason": "stop",
+          "schema_valid": true,
+          "citations": 0,
+          "valid_citations": 0,
+          "expected_facts": 1,
+          "answer_facts": 0,
+          "missing_answer_facts": [
+            "answer"
+          ],
+          "abstained": true
+        },
+        "generation_calls": 2
       },
       "baseline": {
         "evidence_ids": [
@@ -534,8 +606,8 @@
         "prompt_tokens": 1197,
         "cached_prompt_tokens": 0,
         "output_tokens": 28,
-        "duration_ms": 1838.168459,
-        "model_load_ms": 83.899834,
+        "duration_ms": 1806.986,
+        "model_load_ms": 82.326709,
         "done_reason": "stop",
         "schema_valid": true,
         "citations": 1,
@@ -560,20 +632,22 @@
         "answer_facts": 5,
         "schema_valid": 4,
         "abstentions": 0,
-        "median_generate_ms": 2072.7
+        "generation_calls": 4,
+        "median_generate_ms": 2038.5
       },
       "selected": {
-        "prompt_tokens": 1542,
-        "output_tokens": 110,
-        "citations": 4,
-        "valid_citations": 4,
+        "prompt_tokens": 2669,
+        "output_tokens": 136,
+        "citations": 5,
+        "valid_citations": 5,
         "expected_facts": 6,
-        "answer_facts": 4,
+        "answer_facts": 5,
         "schema_valid": 4,
-        "abstentions": 1,
-        "median_generate_ms": 1048.0
+        "abstentions": 0,
+        "generation_calls": 5,
+        "median_generate_ms": 1174.9
       },
-      "prompt_token_reduction": 0.664928
+      "prompt_token_reduction": 0.420035
     },
     "held-out": {
       "baseline": {
@@ -585,20 +659,22 @@
         "answer_facts": 4,
         "schema_valid": 4,
         "abstentions": 0,
-        "median_generate_ms": 2043.1
+        "generation_calls": 4,
+        "median_generate_ms": 2021.5
       },
       "selected": {
-        "prompt_tokens": 1428,
-        "output_tokens": 123,
-        "citations": 4,
-        "valid_citations": 4,
+        "prompt_tokens": 2689,
+        "output_tokens": 151,
+        "citations": 5,
+        "valid_citations": 5,
         "expected_facts": 5,
         "answer_facts": 4,
         "schema_valid": 4,
-        "abstentions": 1,
-        "median_generate_ms": 1229.8
+        "abstentions": 0,
+        "generation_calls": 5,
+        "median_generate_ms": 1232.5
       },
-      "prompt_token_reduction": 0.705567
+      "prompt_token_reduction": 0.445567
     },
     "all": {
       "baseline": {
@@ -610,20 +686,22 @@
         "answer_facts": 9,
         "schema_valid": 8,
         "abstentions": 0,
-        "median_generate_ms": 2043.1
+        "generation_calls": 8,
+        "median_generate_ms": 2021.5
       },
       "selected": {
-        "prompt_tokens": 2970,
-        "output_tokens": 233,
-        "citations": 8,
-        "valid_citations": 8,
+        "prompt_tokens": 5358,
+        "output_tokens": 287,
+        "citations": 10,
+        "valid_citations": 10,
         "expected_facts": 11,
-        "answer_facts": 8,
+        "answer_facts": 9,
         "schema_valid": 8,
-        "abstentions": 2,
-        "median_generate_ms": 1120.2
+        "abstentions": 0,
+        "generation_calls": 10,
+        "median_generate_ms": 1232.5
       },
-      "prompt_token_reduction": 0.685781
+      "prompt_token_reduction": 0.433136
     }
   }
 }

@@ -25,9 +25,9 @@ Run from the repo root.
 uv sync --locked --python 3.12
 uv run --locked pytest --cov=skills --cov-report=term-missing
 uv build --wheel
-uv run --locked python marketplace/agensi/build.py --output dist/agensi
-uv run --locked python marketplace/agensi/build.py --output dist/agensi --verify
-uv run --locked python marketplace/agensi/examples.py --archives dist/agensi
+uv run --locked python marketplace/agensi/build.py --output dist/agensi-catalogue
+uv run --locked python marketplace/agensi/build.py --output dist/agensi-catalogue --verify
+uv run --locked python marketplace/agensi/examples.py --archives dist/agensi-catalogue
 ```
 
 Author a skill in `skills/nova-<name>/` with `SKILL.md`, one focused workflow reference, and its isolated helper. Document unsupported cases, required host capabilities and example requests. Update the matching definitions in the schema and validate a real example against the helper. Add scoped regression scenarios for changed behavior. Keep package membership explicit in the [builder](../marketplace/agensi/build.py). The package verifier compares ZIP bytes, member digests and expected files to a clean build.
@@ -52,11 +52,11 @@ The separate voice-bridge environment has high advisories across its resolved de
 
 ## Evaluation and package evidence
 
-The complete local suite passed 550 tests. Coverage across the ten portable helpers was 95% with branch measurement enabled. Ruff, mypy, actionlint, the isolated wheel install and the archive checks passed. The [evaluation report](marketplace-evaluation.md) records 124 portable workflow scenarios, Codex discovery, fixture methodology, raw metrics and exact run commands. Complete end-to-end model invocation, live citation verification and the 98% live citation target remain unverified. Synthetic quote validation and model citation string fidelity have narrower scope. Claude Code and Cursor have no verified live workflow in this run.
+The 12-product candidate passed 633 local tests and reached 95.08% combined line and branch coverage across the packaged helpers. The exact ZIPs passed 252 further scenario runs, including 30 suite handoffs. Ruff, mypy, actionlint, the isolated wheel install and the archive checks passed. The [evaluation report](marketplace-evaluation.md) records 124 portable workflow scenarios, Codex discovery, fixture methodology, raw metrics and exact run commands. Complete end-to-end model invocation, live citation verification and the 98% live citation target remain unverified. Synthetic quote validation and model citation string fidelity have narrower scope. Claude Code and Cursor have no verified live workflow in this run.
 
 Context selection used 73.6% fewer serialized evidence tokens with `cl100k_base` and recalled 10/11 expected evidence records versus 11/11 at full context. The local Qwen3 4B extraction comparison measured 68.6% fewer input tokens and 8/11 expected cited facts versus 9/11. Keep context selection opt-in until recall and extraction degrade less on a larger paired evaluation.
 
-Five candidate ZIPs are available in `dist/agensi/` with `manifest.json` and `SHA256SUMS`. All five are versioned 1.0.0 candidates. The local verifier exercises the exact archives, runs executable members in isolation, and checks the worked examples. The public catalogue supports optional search, extraction, company data, email verification, and speech tools. The authenticated runtime, quotes and schema discovery remain unverified. [Candidate catalogue and release steps](../marketplace/agensi/README.md), [public tool findings](../marketplace/agensi/tools.md), [listing drafts](../marketplace/agensi/listings.md)
+Twelve candidate ZIPs are available in `dist/agensi-catalogue/` with `manifest.json` and `SHA256SUMS`. All twelve are versioned 1.0.0 candidates. The local verifier exercises the exact archives, runs executable members in isolation, and checks the worked examples. The public catalogue supports optional search, extraction, company data, email verification, and speech tools. The authenticated runtime, quotes and schema discovery remain unverified. [Candidate catalogue and release steps](../marketplace/agensi/README.md), [public tool findings](../marketplace/agensi/tools.md), [listing drafts](../marketplace/agensi/listings.md)
 
 ## Release gates
 
@@ -69,7 +69,7 @@ Five candidate ZIPs are available in `dist/agensi/` with `manifest.json` and `SH
 | G5 Recovery and regressions | PASS | Integration and contract tests cover bounded reads, rejected dispatch, resume, denied approvals and duplicate suppression. |
 | G6 Performance and tokens | FAIL | Measured savings exceed 25%, with lower evidence recall and one fewer expected cited fact in the small local model benchmark. |
 | G7 Cross-agent compatibility | BLOCKED | Codex discovery verified. Live activation, Claude Code, Cursor and managed Agensi execution remain unverified. |
-| G8 Reproducible packaging | PASS | Five byte-reproducible ZIPs, checksums, exact examples and clean isolated execution. |
+| G8 Reproducible packaging | PASS | Twelve byte-reproducible ZIPs, checksums, exact examples and clean isolated execution. |
 | G9 Commercial materials | PASS | Reviewable privacy text, support instructions, source-attributed differentiation, candidate pricing, examples and listing copy. Final name availability, creator onboarding and pricing remain platform decisions. |
 | G10 Independent review | PASS | Separate portable, evaluation, packaging and standalone reviews, with blocking results tracked here. |
 
@@ -77,4 +77,4 @@ Five candidate ZIPs are available in `dist/agensi/` with `manifest.json` and `SH
 
 Version 1.0.0 introduces the ten portable skill workflows, JSON contracts, tested ZIP candidates, an offline evaluation suite, dependency and secret checks, and commercial materials. Standalone hardening limits research responses and owner notifications, and changes companion calls to loopback by default with a guarded public mode. Review the Git diff and [standalone audit](standalone-release-audit.md) for affected files and behavior.
 
-After clearing the relevant account, platform and ownership checks, start with the free Nova Lite workflow. It provides a compact evidence brief and permits manual import with no paid tools. Keep standalone public calling and paid marketplace listings gated until their external checks pass. Confirm how Agensi presents the existing MIT rights before distributing through the marketplace. [Market and pricing review](../marketplace/agensi/market-review.md)
+After clearing the relevant account, platform and ownership checks, start with the two free workflows. It provides a compact evidence brief and permits manual import with no paid tools. Keep standalone public calling and paid marketplace listings gated until their external checks pass. Confirm how Agensi presents the existing MIT rights before distributing through the marketplace. [Market and pricing review](../marketplace/agensi/market-review.md)

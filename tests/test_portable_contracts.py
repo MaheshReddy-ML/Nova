@@ -227,3 +227,36 @@ def test_document_rejects_unrepresentable_json_locations(key):
     })
     assert result.returncode == 2
     assert json.loads(result.stdout)["error"]["code"] == "invalid_input"
+
+
+def test_context_selection_uses_supplied_aliases_under_budget():
+    primary = {
+        "id": "schedule", "url": "https://example.org/cutoff",
+        "title": "Dispatch calendar", "excerpt": "The dispatch calendar closes on Thursday.",
+        "retrieved_at": "2026-12-01", "source_type": "primary",
+    }
+    distracting = {**primary, "id": "annex", "url": "https://example.org/annex",
+                   "title": "Annex map", "excerpt": "The meeting annex is east of the lobby."}
+    request = {"version": 1, "query": "Project Orion", "aliases": ["dispatch calendar"],
+               "records": [distracting, primary], "budget_chars": 280}
+    response = run_script("context-optimizer", "select.py", request)
+    assert response.returncode == 0
+    result = json.loads(response.stdout)
+    assert [record["id"] for record in result["records"]] == ["schedule"]
+    assert result["used_chars"] <= request["budget_chars"]
+
+
+def test_context_duration_question_prefers_explicit_duration_to_repeated_query():
+    generic = {
+        "id": "general", "url": "https://example.org/delay",
+        "title": "Warranty claim processing",
+        "excerpt": "Warranty claim processing begins after a waiting period.",
+        "retrieved_at": "2026-12-01", "source_type": "primary",
+    }
+    duration = {**generic, "id": "notice", "url": "https://example.org/notice",
+                "title": "Service turnaround", "excerpt": "The published waiting period is 14 business days."}
+    request = {"query": "How long does warranty claim processing take?",
+               "records": [generic, duration], "budget_chars": 285}
+    result = run_script("context-optimizer", "select.py", request)
+    assert result.returncode == 0
+    assert [row["id"] for row in json.loads(result.stdout)["records"]] == ["notice"]

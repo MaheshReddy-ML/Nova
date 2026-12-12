@@ -143,11 +143,19 @@ def terms(value):
     return set(re.findall(r"[^\W_]+", value.casefold()))
 
 
-def rank_records(records, query):
-    query_terms = terms(query)
+DURATION_QUESTION = re.compile(r"\b(?:how long|how (?:many|much) (?:days|hours|weeks|months|time)|what is the duration)\b", re.I)
+DURATION_VALUE = re.compile(
+    r"\b[0-9]+(?:[.,][0-9]+)?[ -]+(?:(?:business|calendar|working)[ -]+)?"
+    r"(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?)\b", re.I,
+)
+
+
+def rank_records(records, query, query_terms):
+    asks_for_duration = DURATION_QUESTION.search(query) is not None
     return sorted(
         records,
         key=lambda record: (
+            asks_for_duration and not DURATION_VALUE.search(record["excerpt"]),
             -len(query_terms & terms(record["title"] + " " + record["excerpt"])),
             record["source_type"] != "primary",
             -day(record.get("published_at", record["retrieved_at"]), "record date").toordinal(),
@@ -159,6 +167,10 @@ def rank_records(records, query):
 def execute(payload):
     records = evidence_index(payload.get("records"))
     query = string(payload.get("query"), "query")
+    aliases = sequence(payload.get("aliases", []), "aliases", 12)
+    query_terms = terms(query)
+    for alias in aliases:
+        query_terms.update(terms(string(alias, "alias", 200)))
     required = unique_strings(payload.get("required_ids", []), "required_ids")
     budget = integer(payload.get("budget_chars"), "budget_chars", 2, MAX_INPUT)
     if any(record_id not in records for record_id in required):
@@ -170,7 +182,7 @@ def execute(payload):
     chosen_ids = set(required)
     required_count = len(selected)
     keys = {(record["url"], " ".join(record["excerpt"].split())) for record in selected}
-    for record in rank_records(records.values(), query):
+    for record in rank_records(records.values(), query, query_terms):
         key = (record["url"], " ".join(record["excerpt"].split()))
         if record["id"] in chosen_ids or key in keys:
             continue
